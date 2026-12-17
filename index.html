@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>校园剧情游戏</title>
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f5f3ef; color: #2b2b2b; min-height: 100vh; }
+#app { max-width: 640px; margin: 0 auto; padding: 16px; }
+.topbar { display: flex; justify-content: space-between; align-items: center; padding: 8px 0 16px; font-size: 13px; color: #888; }
+.btn { display: inline-block; padding: 10px 16px; border-radius: 10px; background: #3a5a8c; color: #fff; border: none; font-size: 15px; cursor: pointer; text-align: center; }
+.btn.ghost { background: #fff; color: #3a5a8c; border: 1px solid #d5dbe6; }
+.btn.block { display: block; width: 100%; margin-top: 10px; }
+.title { font-size: 26px; font-weight: 700; margin: 20px 0 8px; }
+.subtitle { color: #777; font-size: 14px; margin-bottom: 24px; }
+.chapter-item { background: #fff; border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; border: 1px solid #eae6de; }
+.chapter-item .name { font-size: 16px; }
+.chapter-item .tag { font-size: 11px; padding: 3px 8px; border-radius: 20px; background: #eef2f8; color: #3a5a8c; }
+.chapter-item .tag.special { background: #fdeeee; color: #c0392b; }
+.dialog-box { background: #fff; border-radius: 14px; padding: 18px; min-height: 220px; border: 1px solid #eae6de; }
+.speaker { font-weight: 700; color: #3a5a8c; margin-bottom: 6px; font-size: 15px; }
+.line { font-size: 16px; line-height: 1.8; margin-bottom: 14px; }
+.hint { color: #aaa; font-size: 13px; text-align: center; margin-top: 12px; }
+.log-item { background: #fff; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; font-size: 14px; }
+.log-item b { color: #3a5a8c; }
+.back { margin-bottom: 12px; }
+.toast { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); background: rgba(0,0,0,.8); color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 14px; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 99; }
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+const VERSION = "v0.1";
+const UPDATE_LOG = [
+  { ver: "v0.1", note: "初始化：开学日" }
+];
+const CHAPTERS = [
+  {
+    id: "ch1",
+    title: "第一章 开学日",
+    type: "daily",
+    lines: [
+      { speaker: "旁白", text: "九月的风带着一点凉意，校门口挤满了人。" },
+      { speaker: "主角", text: "新学期……希望别太无聊。" },
+      { speaker: "林夏", text: "喂，你也是新生吗？" }
+    ]
+  },
+  {
+    id: "ch2",
+    title: "SP01 天台偶遇",
+    type: "special",
+    lines: [
+      { speaker: "旁白", text: "午休，天台。风很大。" },
+      { speaker: "林夏", text: "……你怎么也在这？" }
+    ]
+  }
+];
+const app = document.getElementById("app");
+let currentChapter = null;
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 1800);
+}
+function renderHome() {
+  currentChapter = null;
+  let list = "";
+  CHAPTERS.forEach(ch => {
+    const tag = ch.type === "special"
+      ? '<span class="tag special">特殊</span>'
+      : '<span class="tag">日常</span>';
+    list += `<div class="chapter-item" onclick="openChapter('${ch.id}')">
+      <span class="name">${ch.title}</span>${tag}</div>`;
+  });
+  app.innerHTML = `
+    <div class="topbar">
+      <span>${VERSION}</span>
+      <span onclick="renderLog()" style="cursor:pointer">更新日志</span>
+    </div>
+    <div class="title">校园剧情游戏</div>
+    <div class="subtitle">选择章目开始阅读</div>
+    ${list}
+    <button class="btn ghost block" onclick="shareGame()">分享给同学</button>
+  `;
+}
+function openChapter(id) {
+  const ch = CHAPTERS.find(c => c.id === id);
+  if (!ch) return;
+  currentChapter = ch;
+  let html = `<div class="back"><button class="btn ghost" onclick="renderHome()">← 返回章目</button></div>`;
+  html += `<div class="title" style="font-size:20px">${ch.title}</div>`;
+  html += `<div class="dialog-box">`;
+  ch.lines.forEach(line => {
+    html += `<div class="speaker">${line.speaker}</div>`;
+    html += `<div class="line">${line.text}</div>`;
+  });
+  html += `</div>`;
+  html += `<div class="hint">本章完</div>`;
+  html += `<button class="btn block" onclick="renderHome()">返回章目</button>`;
+  html += `<button class="btn ghost block" onclick="shareGame()">分享给同学</button>`;
+  app.innerHTML = html;
+}
+function renderLog() {
+  let html = `<div class="back"><button class="btn ghost" onclick="renderHome()">← 返回</button></div>`;
+  html += `<div class="title" style="font-size:20px">更新日志</div>`;
+  UPDATE_LOG.slice().reverse().forEach(item => {
+    html += `<div class="log-item"><b>${item.ver}</b>　${item.note}</div>`;
+  });
+  app.innerHTML = html;
+}
+function shareGame() {
+  const url = location.href;
+  const text = `我在玩《校园剧情游戏》，来试试：${url}`;
+  if (navigator.share) {
+    navigator.share({ title: "校园剧情游戏", text: text, url: url })
+      .catch(() => copyText(text));
+  } else {
+    copyText(text);
+  }
+}
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => toast("已复制分享文案"));
+  } else {
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta);
+    ta.select(); document.execCommand("copy");
+    document.body.removeChild(ta);
+    toast("已复制分享文案");
+  }
+}
+renderHome();
+</script>
+</body>
+</html>
