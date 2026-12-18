@@ -3,120 +3,1021 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>校园剧情游戏</title>
+<title>睢中的那些天</title>
 <style>
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f5f3ef; color: #2b2b2b; min-height: 100vh; }
-#app { max-width: 640px; margin: 0 auto; padding: 16px; }
-.topbar { display: flex; justify-content: space-between; align-items: center; padding: 8px 0 16px; font-size: 13px; color: #888; }
-.btn { display: inline-block; padding: 10px 16px; border-radius: 10px; background: #3a5a8c; color: #fff; border: none; font-size: 15px; cursor: pointer; text-align: center; }
-.btn.ghost { background: #fff; color: #3a5a8c; border: 1px solid #d5dbe6; }
-.btn.block { display: block; width: 100%; margin-top: 10px; }
-.title { font-size: 26px; font-weight: 700; margin: 20px 0 8px; }
-.subtitle { color: #777; font-size: 14px; margin-bottom: 24px; }
-.chapter-item { background: #fff; border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; border: 1px solid #eae6de; }
-.chapter-item .name { font-size: 16px; }
-.chapter-item .tag { font-size: 11px; padding: 3px 8px; border-radius: 20px; background: #eef2f8; color: #3a5a8c; }
-.chapter-item .tag.special { background: #fdeeee; color: #c0392b; }
-.dialog-box { background: #fff; border-radius: 14px; padding: 18px; min-height: 220px; border: 1px solid #eae6de; }
-.speaker { font-weight: 700; color: #3a5a8c; margin-bottom: 6px; font-size: 15px; }
-.line { font-size: 16px; line-height: 1.8; margin-bottom: 14px; }
-.hint { color: #aaa; font-size: 13px; text-align: center; margin-top: 12px; }
-.log-item { background: #fff; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; font-size: 14px; }
-.log-item b { color: #3a5a8c; }
-.back { margin-bottom: 12px; }
-.toast { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); background: rgba(0,0,0,.8); color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 14px; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 99; }
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #3a2d35;
+  background: #000;
+}
+
+/* 强制横屏显示（无提示） */
+#app {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 100vw;
+  height: 100vh;
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+  background: #000;
+}
+@media (orientation: portrait) {
+  #app {
+    width: 100vh;
+    height: 100vw;
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+}
+
+/* ===== 电影感开场 ===== */
+.intro-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 20px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: #000;
+  cursor: pointer;
+  user-select: none;
+  overflow: hidden;
+}
+/* 上下电影黑边 */
+.intro-screen::before,
+.intro-screen::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 9%;
+  background: #000;
+  z-index: 3;
+}
+.intro-screen::before { top: 0; }
+.intro-screen::after { bottom: 0; }
+
+/* 暗角 */
+.intro-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, transparent 45%, rgba(0,0,0,0.85) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.intro-line {
+  position: relative;
+  z-index: 2;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+  font-size: clamp(18px, 4.4vh, 30px);
+  line-height: 1.9;
+  letter-spacing: 3px;
+  font-weight: 600;
+  color: #ffffff;
+  text-shadow: 0 0 12px rgba(255,255,255,0.25);
+  max-width: 82%;
+  animation: cinemaIn 0.9s ease forwards;
+}
+@keyframes cinemaIn {
+  0% { opacity: 0; transform: scale(0.96); letter-spacing: 8px; filter: blur(2px); }
+  100% { opacity: 1; transform: scale(1); letter-spacing: 3px; filter: blur(0); }
+}
+
+.intro-tip {
+  position: relative;
+  z-index: 2;
+  margin-top: 34px;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: rgba(255,255,255,0.5);
+  animation: blink 1.8s ease-in-out infinite;
+}
+@keyframes blink {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 0.85; }
+}
+
+/* 开场淡出黑场 */
+.fade-curtain {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  z-index: 10;
+  animation: curtainFade 0.7s ease forwards;
+}
+@keyframes curtainFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ===== 主界面横屏海报 ===== */
+.home-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 14px 24px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(160deg, #6d8fae 0%, #8fb3c9 45%, #d9c6b4 100%);
+  background-size: cover;
+  background-position: center;
+  isolation: isolate;
+  animation: homeEnter 0.75s cubic-bezier(.22,.85,.36,1) forwards;
+}
+@keyframes homeEnter {
+  0% { opacity: 0; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.home-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(30, 25, 30, 0.58) 0%, rgba(30, 25, 30, 0.18) 55%, rgba(30, 25, 30, 0.3) 100%);
+  z-index: -1;
+}
+.home-bg-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+
+/* 右上角工具按钮 */
+.top-bar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 7px;
+  z-index: 2;
+  animation: slideDown 0.6s 0.15s both;
+}
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.top-pill {
+  background: rgba(255, 255, 255, 0.9);
+  color: #5d4250;
+  border: 2px solid #fff;
+  border-radius: 12px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.25);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: transform 0.12s ease;
+}
+.top-pill:active { transform: scale(0.95); }
+.top-pill.blue {
+  background: #58a6ff;
+  color: #fff;
+}
+.top-pill.yellow {
+  background: #ffd166;
+  color: #6b4a00;
+}
+
+/* 标题 */
+.hero-area {
+  margin-top: 2px;
+  z-index: 2;
+  max-width: 62%;
+  animation: slideRight 0.65s 0.2s both;
+}
+@keyframes slideRight {
+  from { opacity: 0; transform: translateX(-30px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.hero-badge {
+  display: inline-block;
+  background: #fff;
+  color: #9b3b5d;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 8px;
+  margin-bottom: 6px;
+}
+.hero-title {
+  font-size: clamp(24px, 6vh, 44px);
+  line-height: 1.12;
+  font-weight: 900;
+  color: #fff2f6;
+  letter-spacing: 2px;
+  text-shadow:
+    -2.5px -2.5px 0 #8d3557,
+     2.5px -2.5px 0 #8d3557,
+    -2.5px  2.5px 0 #8d3557,
+     2.5px  2.5px 0 #8d3557,
+     0 5px 0 rgba(80, 28, 46, 0.45);
+  margin: 0 0 4px;
+}
+.hero-sub {
+  font-size: clamp(11px, 2.2vh, 15px);
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.65);
+  margin: 0;
+}
+
+/* 左侧主按钮 */
+.menu-area {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  z-index: 2;
+  margin-bottom: 24px;
+}
+.game-btn {
+  min-width: 148px;
+  padding: clamp(6px, 1.6vh, 11px) 18px;
+  border-radius: 12px;
+  border: 2px solid #fff;
+  font-size: clamp(13px, 2.4vh, 17px);
+  font-weight: 900;
+  letter-spacing: 1px;
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.1s ease;
+  opacity: 0;
+}
+.game-btn:nth-child(1) { animation: btnIn 0.45s 0.35s forwards; }
+.game-btn:nth-child(2) { animation: btnIn 0.45s 0.48s forwards; }
+.game-btn:nth-child(3) { animation: btnIn 0.45s 0.61s forwards; }
+@keyframes btnIn {
+  from { opacity: 0; transform: translateX(-26px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.game-btn:active { transform: scale(0.96); }
+.game-btn.primary {
+  background: linear-gradient(180deg, #ffd0de, #ff9fbd);
+  color: #7a2445;
+  box-shadow: 0 4px 0 #b9567a;
+}
+.game-btn.secondary {
+  background: rgba(255, 220, 232, 0.82);
+  color: #7a3c52;
+  box-shadow: 0 3px 0 rgba(110, 60, 80, 0.4);
+  font-size: clamp(12px, 2.1vh, 15px);
+  min-width: 130px;
+}
+.game-btn.tertiary {
+  background: rgba(255, 255, 255, 0.9);
+  color: #5d4250;
+  box-shadow: 0 3px 0 rgba(90, 60, 70, 0.32);
+  font-size: clamp(12px, 2.1vh, 15px);
+  min-width: 130px;
+}
+
+/* 右下角退出按钮 */
+.exit-btn {
+  position: absolute;
+  right: 22px;
+  bottom: 18px;
+  z-index: 3;
+  padding: 9px 18px;
+  border-radius: 12px;
+  border: 2px solid #fff;
+  background: rgba(255, 235, 240, 0.92);
+  color: #8a2e4d;
+  font-size: clamp(13px, 2.2vh, 16px);
+  font-weight: 900;
+  letter-spacing: 1px;
+  box-shadow: 0 3px 0 rgba(120, 50, 75, 0.4);
+  cursor: pointer;
+  animation: slideUp 0.55s 0.55s both;
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.exit-btn:active { transform: scale(0.96); }
+
+.home-footer {
+  font-size: 11px;
+  color: rgba(255,255,255,0.85);
+  text-shadow: 0 1px 4px rgba(0,0,0,0.65);
+  z-index: 2;
+  animation: fadeSimple 0.8s 0.7s both;
+}
+@keyframes fadeSimple {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ===== 内页横屏 ===== */
+.page {
+  width: 100%;
+  height: 100%;
+  padding: 14px 24px 18px;
+  background: linear-gradient(180deg, #fff8f9 0%, #f3f6fb 100%);
+  overflow-y: auto;
+  animation: pageIn 0.35s ease forwards;
+}
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.back-btn {
+  background: #fff;
+  border: 1.5px solid #e7cbd6;
+  color: #8a3e5d;
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.page-title {
+  font-size: clamp(18px, 3.8vh, 24px);
+  font-weight: 900;
+  color: #8d3557;
+  text-align: center;
+  margin: 2px 0 10px;
+  letter-spacing: 1px;
+}
+
+/* 列表项 */
+.chapter-item {
+  background: #fff;
+  border: 2px solid #f0d9e2;
+  border-radius: 14px;
+  padding: 11px 14px;
+  margin-bottom: 9px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 3px 0 #ecd3dd;
+  cursor: pointer;
+}
+.chapter-item.locked {
+  opacity: 0.6;
+  background: #f4f1f3;
+  cursor: not-allowed;
+}
+.chapter-item .name { font-size: 15px; font-weight: 800; color: #4a3540; }
+.tag {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 20px;
+  background: #ffe6ef;
+  color: #a23b62;
+}
+.tag.special { background: #e8f1ff; color: #3a6bb0; }
+.tag.locked { background: #e5e0e3; color: #7e747a; }
+.hint {
+  color: #9c8b94;
+  font-size: 14px;
+  text-align: center;
+  margin-top: 14px;
+}
+
+/* 阅读 */
+.dialog-box {
+  background: #fff;
+  border: 2px solid #f0d9e2;
+  border-radius: 16px;
+  padding: 16px;
+  min-height: 120px;
+  box-shadow: 0 4px 0 #ecd3dd;
+}
+.speaker {
+  font-weight: 900;
+  color: #a23b62;
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+.line {
+  font-size: 15px;
+  line-height: 1.7;
+  margin-bottom: 10px;
+  color: #3c3037;
+}
+.story-hint {
+  color: #a08b96;
+  font-size: 13px;
+  text-align: center;
+  margin-top: 10px;
+}
+
+/* 选择按钮 */
+.choice-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+.choice-btn {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 2px solid #fff;
+  background: linear-gradient(180deg, #ffd0de, #ff9fbd);
+  color: #7a2445;
+  font-size: 16px;
+  font-weight: 900;
+  box-shadow: 0 4px 0 #b9567a;
+  cursor: pointer;
+}
+.choice-btn.alt {
+  background: linear-gradient(180deg, #d9e8ff, #b7d2ff);
+  color: #2c4d82;
+  box-shadow: 0 4px 0 #7fa5d6;
+}
+
+/* 关于/公告 */
+.about-card {
+  background: #fff;
+  border: 2px solid #f0d9e2;
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 4px 0 #ecd3dd;
+}
+.about-card p {
+  margin: 0 0 12px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: #463842;
+}
+.about-card p:last-child { margin-bottom: 0; }
+.about-qq { color: #a23b62; font-weight: 900; }
+.about-author {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px dashed #e7cbd6;
+  text-align: right;
+  color: #7d6a75;
+  font-weight: 700;
+}
+
+/* 设置空页 */
+.settings-empty {
+  background: #fff;
+  border: 2px solid #f0d9e2;
+  border-radius: 16px;
+  padding: 24px 18px;
+  min-height: 120px;
+  box-shadow: 0 4px 0 #ecd3dd;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9c8b94;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* 内页按钮 */
+.action-row {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.page-btn {
+  min-width: 150px;
+  padding: 9px 16px;
+  border-radius: 12px;
+  border: 2px solid #fff;
+  background: linear-gradient(180deg, #ffd0de, #ff9fbd);
+  color: #7a2445;
+  font-size: 15px;
+  font-weight: 900;
+  box-shadow: 0 3px 0 #b9567a;
+  cursor: pointer;
+}
+.page-btn.ghost {
+  background: #fff;
+  color: #8a3e5d;
+  border-color: #e7cbd6;
+  box-shadow: 0 3px 0 #ecd3dd;
+}
+
+/* 退出感谢界面 */
+.thanks-screen {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: #000;
+  color: #fff;
+  padding: 24px;
+  animation: fadeSimple 0.5s ease;
+}
+.thanks-screen h1 {
+  font-family: "Songti SC", "STSong", Georgia, serif;
+  font-size: clamp(26px, 6vh, 44px);
+  color: #ffffff;
+  margin: 0;
+  letter-spacing: 4px;
+  font-weight: 600;
+  text-shadow: 0 0 14px rgba(255,255,255,0.3);
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  background: rgba(45, 32, 38, 0.9);
+  color: #fff;
+  padding: 9px 18px;
+  border-radius: 22px;
+  font-size: 14px;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+  z-index: 99;
+}
 .toast.show { opacity: 1; }
 </style>
 </head>
 <body>
+
 <div id="app"></div>
 <div class="toast" id="toast"></div>
+
 <script>
-const VERSION = "v0.1";
-const UPDATE_LOG = [
-  { ver: "v0.1", note: "初始化：开学日" }
+/* ================= 基础设置 ================= */
+
+const GAME_TITLE = "睢中的那些天";
+const GAME_BADGE = "高三校园互动日常";
+const GAME_SUBTITLE = "记录睢中校园的每一天";
+
+const BG_IMAGE = "bg.jpg";
+
+// 开场三段话（无标点、电影黑底白字）
+const INTRO_LINES = [
+  "你是一名高三学生",
+  "你肩负着能够考上好大学的使命",
+  "你在充满知识气息的睢中校园内开始了你新的一天"
 ];
-const CHAPTERS = [
-  {
-    id: "ch1",
-    title: "第一章 开学日",
-    type: "daily",
-    lines: [
-      { speaker: "旁白", text: "九月的风带着一点凉意，校门口挤满了人。" },
-      { speaker: "主角", text: "新学期……希望别太无聊。" },
-      { speaker: "林夏", text: "喂，你也是新生吗？" }
+
+const ABOUT_TEXT = {
+  paragraphs: [
+    "本游戏内剧情纯属虚构，切勿带入现实。",
+    "本游戏以记录校园生活为主，无不良引导。",
+    "如果你有有趣的故事和日常生活想要分享给其他同学，投稿给我，我将会制作到游戏当中。"
+  ],
+  qq: "1822798558",
+  author: "小周"
+};
+
+// 公告栏内容（以后直接改这里）
+const NOTICE_TEXT = [
+  "欢迎游玩《睢中的那些天》！",
+  "当前版本：第一章目开发中。",
+  "更多剧情与隐藏内容后续更新。"
+];
+
+/* ===== 身份 ===== */
+const IDENTITIES = {
+  day: { id: "day", name: "高贵的走读生" },
+  board: { id: "board", name: "苦逼的住宿生" }
+};
+
+/* ===== 剧情节点（按身份） ===== */
+
+// 住宿生 第一天
+const STORY_BOARD_DAY1 = {
+  start: {
+    type: "line",
+    speaker: "旁白",
+    text: "早上 5:40，手表的闹钟将你震醒。",
+    next: "choice1"
+  },
+  choice1: {
+    type: "choice",
+    prompt: "你要怎么做？",
+    options: [
+      { text: "起床", next: "wake_up" },
+      { text: "关掉闹钟继续睡觉", next: "sleep_again" }
     ]
   },
-  {
-    id: "ch2",
-    title: "SP01 天台偶遇",
-    type: "special",
-    lines: [
-      { speaker: "旁白", text: "午休，天台。风很大。" },
-      { speaker: "林夏", text: "……你怎么也在这？" }
-    ]
+  wake_up: {
+    type: "line",
+    speaker: "旁白",
+    text: "你挣扎着从床上坐了起来……（后续剧情待补充）",
+    next: "end"
+  },
+  sleep_again: {
+    type: "line",
+    speaker: "旁白",
+    text: "你伸手关掉了闹钟，翻了个身继续睡……（后续剧情待补充）",
+    next: "end"
+  },
+  end: {
+    type: "end"
   }
+};
+
+// 走读生 第一天（占位）
+const STORY_DAY_DAY1 = {
+  start: {
+    type: "line",
+    speaker: "旁白",
+    text: "走读生第一天的剧情待补充……",
+    next: "end"
+  },
+  end: {
+    type: "end"
+  }
+};
+
+const STORIES = {
+  board: { day1: STORY_BOARD_DAY1 },
+  day: { day1: STORY_DAY_DAY1 }
+};
+
+const DAY_LIST = [
+  { id: "day1", title: "第一天" },
+  { id: "day2", title: "第二天" },
+  { id: "day3", title: "第三天" }
 ];
+
+/* ===== 状态存储 ===== */
+const KEY_ID = "sz_ch1_identity";
+const KEY_UNLOCK = "sz_ch1_unlocked";
+
+function getIdentity() {
+  try { return localStorage.getItem(KEY_ID) || ""; } catch(e) { return ""; }
+}
+function setIdentity(id) {
+  try { localStorage.setItem(KEY_ID, id); } catch(e) {}
+}
+function getUnlocked(identity) {
+  try {
+    const raw = localStorage.getItem(KEY_UNLOCK);
+    const obj = raw ? JSON.parse(raw) : {};
+    return obj[identity] || 1;
+  } catch(e) {
+    return 1;
+  }
+}
+function setUnlocked(identity, n) {
+  try {
+    const raw = localStorage.getItem(KEY_UNLOCK);
+    const obj = raw ? JSON.parse(raw) : {};
+    obj[identity] = Math.max(obj[identity] || 1, n);
+    localStorage.setItem(KEY_UNLOCK, JSON.stringify(obj));
+  } catch(e) {}
+}
+
+/* ================= 逻辑 ================= */
+
 const app = document.getElementById("app");
-let currentChapter = null;
+let introIndex = 0;
+let storyState = null;
+let transitioning = false;
+
 function toast(msg) {
   const t = document.getElementById("toast");
-  t.textContent = msg; t.classList.add("show");
+  t.textContent = msg;
+  t.classList.add("show");
   setTimeout(() => t.classList.remove("show"), 1800);
 }
-function renderHome() {
-  currentChapter = null;
-  let list = "";
-  CHAPTERS.forEach(ch => {
-    const tag = ch.type === "special"
-      ? '<span class="tag special">特殊</span>'
-      : '<span class="tag">日常</span>';
-    list += `<div class="chapter-item" onclick="openChapter('${ch.id}')">
-      <span class="name">${ch.title}</span>${tag}</div>`;
-  });
+
+/* 开场：电影黑底白字逐句 */
+function renderIntro() {
+  introIndex = 0;
+  transitioning = false;
+  app.onclick = nextIntro;
+  showIntroLine();
+}
+
+function showIntroLine() {
   app.innerHTML = `
-    <div class="topbar">
-      <span>${VERSION}</span>
-      <span onclick="renderLog()" style="cursor:pointer">更新日志</span>
+    <div class="intro-screen">
+      <div class="intro-vignette"></div>
+      <div class="intro-line">${INTRO_LINES[introIndex]}</div>
+      <div class="intro-tip">轻触屏幕继续</div>
     </div>
-    <div class="title">校园剧情游戏</div>
-    <div class="subtitle">选择章目开始阅读</div>
-    ${list}
-    <button class="btn ghost block" onclick="shareGame()">分享给同学</button>
   `;
 }
-function openChapter(id) {
-  const ch = CHAPTERS.find(c => c.id === id);
-  if (!ch) return;
-  currentChapter = ch;
-  let html = `<div class="back"><button class="btn ghost" onclick="renderHome()">← 返回章目</button></div>`;
-  html += `<div class="title" style="font-size:20px">${ch.title}</div>`;
-  html += `<div class="dialog-box">`;
-  ch.lines.forEach(line => {
-    html += `<div class="speaker">${line.speaker}</div>`;
-    html += `<div class="line">${line.text}</div>`;
-  });
-  html += `</div>`;
-  html += `<div class="hint">本章完</div>`;
-  html += `<button class="btn block" onclick="renderHome()">返回章目</button>`;
-  html += `<button class="btn ghost block" onclick="shareGame()">分享给同学</button>`;
-  app.innerHTML = html;
+
+function nextIntro() {
+  if (transitioning) return;
+  introIndex++;
+  if (introIndex < INTRO_LINES.length) {
+    showIntroLine();
+  } else {
+    transitioning = true;
+    app.onclick = null;
+    // 电影黑场淡出后进主界面
+    app.innerHTML = `<div class="fade-curtain"></div>`;
+    setTimeout(() => {
+      renderHome();
+    }, 650);
+  }
 }
-function renderLog() {
-  let html = `<div class="back"><button class="btn ghost" onclick="renderHome()">← 返回</button></div>`;
-  html += `<div class="title" style="font-size:20px">更新日志</div>`;
-  UPDATE_LOG.slice().reverse().forEach(item => {
-    html += `<div class="log-item"><b>${item.ver}</b>　${item.note}</div>`;
-  });
-  app.innerHTML = html;
+
+function renderHome() {
+  app.onclick = null;
+  const bgHtml = BG_IMAGE
+    ? `<img class="home-bg-photo" src="${BG_IMAGE}" alt="">`
+    : "";
+  app.innerHTML = `
+    <div class="home-screen">
+      ${bgHtml}
+
+      <div class="top-bar">
+        <button class="top-pill yellow" onclick="renderNotice()">📢 公告</button>
+        <button class="top-pill blue" onclick="renderHidden()">隐藏剧情</button>
+        <button class="top-pill" onclick="renderSettings()">⚙️ 设置</button>
+      </div>
+
+      <div class="hero-area">
+        <div class="hero-badge">${GAME_BADGE}</div>
+        <h1 class="hero-title">${GAME_TITLE}</h1>
+        <p class="hero-sub">${GAME_SUBTITLE}</p>
+      </div>
+
+      <div class="menu-area">
+        <button class="game-btn primary" onclick="enterChapterOne()">开始游戏</button>
+        <button class="game-btn secondary" onclick="renderAbout()">关于</button>
+        <button class="game-btn tertiary" onclick="shareGame()">分享游戏</button>
+      </div>
+
+      <button class="exit-btn" onclick="exitGame()">退出游戏</button>
+
+      <div class="home-footer">作者：${ABOUT_TEXT.author}</div>
+    </div>
+  `;
 }
+
+/* 进入第一章目：先选身份 */
+function enterChapterOne() {
+  const saved = getIdentity();
+  if (saved && IDENTITIES[saved]) {
+    renderChapterOneDays(saved);
+  } else {
+    renderIdentitySelect();
+  }
+}
+
+function renderIdentitySelect() {
+  app.innerHTML = `
+    <div class="page">
+      <div class="top-row">
+        <button class="back-btn" onclick="renderHome()">← 返回主界面</button>
+      </div>
+      <div class="page-title">第一章目</div>
+      <div class="dialog-box">
+        <div class="line" style="margin-bottom:14px;font-weight:800;">请选择您的身份</div>
+        <div class="choice-row">
+          <button class="choice-btn" onclick="chooseIdentity('day')">高贵的走读生</button>
+          <button class="choice-btn alt" onclick="chooseIdentity('board')">苦逼的住宿生</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function chooseIdentity(id) {
+  setIdentity(id);
+  renderChapterOneDays(id);
+}
+
+function renderChapterOneDays(identity) {
+  const idName = IDENTITIES[identity].name;
+  const unlocked = getUnlocked(identity);
+  let list = "";
+  DAY_LIST.forEach((d, idx) => {
+    const dayNum = idx + 1;
+    const isLocked = dayNum > unlocked;
+    const rightTag = isLocked
+      ? '<span class="tag locked">未解锁</span>'
+      : '<span class="tag">可进入</span>';
+    const cls = isLocked ? "chapter-item locked" : "chapter-item";
+    const click = isLocked
+      ? `onclick="toast('请先过完前面的剧情')"`
+      : `onclick="openDay('${identity}','${d.id}')"`;
+    list += `<div class="${cls}" ${click}>
+      <span class="name">${d.title}</span>${rightTag}</div>`;
+  });
+
+  app.innerHTML = `
+    <div class="page">
+      <div class="top-row">
+        <button class="back-btn" onclick="renderHome()">← 返回主界面</button>
+        <button class="back-btn" onclick="renderIdentitySelect()">更换身份</button>
+      </div>
+      <div class="page-title">第一章目 · ${idName}</div>
+      ${list}
+    </div>
+  `;
+}
+
+function openDay(identity, dayId) {
+  const story = STORIES[identity] && STORIES[identity][dayId];
+  if (!story) {
+    toast("该天剧情待补充");
+    return;
+  }
+  storyState = {
+    identity,
+    dayId,
+    story,
+    nodeId: "start"
+  };
+  renderStoryNode();
+}
+
+function renderStoryNode() {
+  const st = storyState;
+  if (!st) return;
+  const node = st.story[st.nodeId];
+  if (!node) return;
+
+  const identityName = IDENTITIES[st.identity].name;
+  const dayTitle = DAY_LIST.find(d => d.id === st.dayId).title;
+
+  if (node.type === "line") {
+    app.innerHTML = `
+      <div class="page">
+        <div class="top-row">
+          <button class="back-btn" onclick="renderChapterOneDays('${st.identity}')">← 返回天数</button>
+        </div>
+        <div class="page-title">第一章目 · ${identityName} · ${dayTitle}</div>
+        <div class="dialog-box">
+          <div class="speaker">${node.speaker || "旁白"}</div>
+          <div class="line">${node.text}</div>
+        </div>
+        <div class="story-hint">轻触下方按钮继续</div>
+        <div class="action-row">
+          <button class="page-btn" onclick="goNextNode()">继续</button>
+        </div>
+      </div>
+    `;
+  } else if (node.type === "choice") {
+    let opts = "";
+    node.options.forEach((o, i) => {
+      const alt = i === 1 ? " alt" : "";
+      opts += `<button class="choice-btn${alt}" onclick="chooseNode('${o.next}')">${o.text}</button>`;
+    });
+    app.innerHTML = `
+      <div class="page">
+        <div class="top-row">
+          <button class="back-btn" onclick="renderChapterOneDays('${st.identity}')">← 返回天数</button>
+        </div>
+        <div class="page-title">第一章目 · ${identityName} · ${dayTitle}</div>
+        <div class="dialog-box">
+          <div class="line" style="font-weight:800;">${node.prompt}</div>
+          <div class="choice-row">${opts}</div>
+        </div>
+      </div>
+    `;
+  } else if (node.type === "end") {
+    const currentDayNum = DAY_LIST.findIndex(d => d.id === st.dayId) + 1;
+    const nextDayNum = currentDayNum + 1;
+    const hasNext = nextDayNum <= DAY_LIST.length;
+    app.innerHTML = `
+      <div class="page">
+        <div class="top-row">
+          <button class="back-btn" onclick="renderChapterOneDays('${st.identity}')">← 返回天数</button>
+        </div>
+        <div class="page-title">第一章目 · ${identityName} · ${dayTitle}</div>
+        <div class="dialog-box">
+          <div class="line">${dayTitle}剧情已结束。</div>
+        </div>
+        <div class="action-row">
+          ${hasNext ? `<button class="page-btn" onclick="finishDay('${st.identity}', ${nextDayNum})">完成${dayTitle}，解锁下一天</button>` : ""}
+          <button class="page-btn ghost" onclick="renderChapterOneDays('${st.identity}')">返回天数</button>
+        </div>
+      </div>
+    `;
+  }
+}
+
+function goNextNode() {
+  const st = storyState;
+  if (!st) return;
+  const node = st.story[st.nodeId];
+  if (node && node.next) {
+    st.nodeId = node.next;
+    renderStoryNode();
+  }
+}
+
+function chooseNode(nextId) {
+  const st = storyState;
+  if (!st) return;
+  st.nodeId = nextId;
+  renderStoryNode();
+}
+
+function finishDay(identity, nextDayNum) {
+  setUnlocked(identity, nextDayNum);
+  toast(`已解锁第${nextDayNum}天`);
+  renderChapterOneDays(identity);
+}
+
+/* 公告栏 */
+function renderNotice() {
+  let paras = "";
+  NOTICE_TEXT.forEach(p => { paras += `<p>${p}</p>`; });
+  app.innerHTML = `
+    <div class="page">
+      <div class="top-row">
+        <button class="back-btn" onclick="renderHome()">← 返回主界面</button>
+      </div>
+      <div class="page-title">公告栏</div>
+      <div class="about-card">
+        ${paras}
+      </div>
+    </div>
+  `;
+}
+
+/* 隐藏剧情 */
+function renderHidden() {
+  app.innerHTML = `
+    <div class="page">
+      <div class="top-row">
+        <button class="back-btn" onclick="renderHome()">← 返回主界面</button>
+      </div>
+      <div class="page-title">隐藏剧情</div>
+      <div class="hint">隐藏剧情筹备中，敬请期待</div>
+    </div>
+  `;
+}
+
+function renderAbout() {
+  const a = ABOUT_TEXT;
+  let paras = "";
+  a.paragraphs.forEach(p => { paras += `<p>${p}</p>`; });
+  app.innerHTML = `
+    <div class="page">
+      <div class="top-row">
+        <button class="back-btn" onclick="renderHome()">← 返回主界面</button>
+      </div>
+      <div class="page-title">关于</div>
+      <div class="about-card">
+        ${paras}
+        <p>联系QQ：<span class="about-qq">${a.qq}</span></p>
+        <div class="about-author">作者：${a.author}</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderSettings() {
+  app.innerHTML = `
+    <div class="page">
+      <div class="top-row">
+        <button class="back-btn" onclick="renderHome()">← 返回主界面</button>
+      </div>
+      <div class="page-title">设置</div>
+      <div class="settings-empty">这里啥也没有</div>
+    </div>
+  `;
+}
+
+/* 退出：感谢游玩 */
+function exitGame() {
+  storyState = null;
+  app.innerHTML = `
+    <div class="thanks-screen">
+      <h1>感谢您的游玩</h1>
+    </div>
+  `;
+}
+
 function shareGame() {
   const url = location.href;
-  const text = `我在玩《校园剧情游戏》，来试试：${url}`;
+  const text = `我在玩《${GAME_TITLE}》，来试试：${url}`;
   if (navigator.share) {
-    navigator.share({ title: "校园剧情游戏", text: text, url: url })
-      .catch(() => copyText(text));
+    navigator.share({ title: GAME_TITLE, text, url }).catch(() => copyText(text));
   } else {
     copyText(text);
   }
@@ -126,13 +1027,16 @@ function copyText(text) {
     navigator.clipboard.writeText(text).then(() => toast("已复制分享文案"));
   } else {
     const ta = document.createElement("textarea");
-    ta.value = text; document.body.appendChild(ta);
-    ta.select(); document.execCommand("copy");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
     document.body.removeChild(ta);
     toast("已复制分享文案");
   }
 }
-renderHome();
+
+renderIntro();
 </script>
 </body>
 </html>
