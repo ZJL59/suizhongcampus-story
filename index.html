@@ -68,28 +68,36 @@ html, body {
 }
 @keyframes curtainFade { from { opacity: 0; } to { opacity: 1; } }
 
-/* ===== 资源包加载界面 ===== */
+/* ===== 统一资源包加载界面 ===== */
 .load-screen {
   position: relative; width: 100%; height: 100%;
   background:
-    radial-gradient(circle at 50% 12%, rgba(88, 150, 230, 0.35), transparent 55%),
-    linear-gradient(165deg, #1a2a3f 0%, #101a29 55%, #080d14 100%);
+    radial-gradient(circle at 50% 15%, rgba(88, 150, 230, 0.32), transparent 58%),
+    linear-gradient(165deg, #18273b 0%, #0f1826 55%, #070c13 100%);
   color: #eaf2ff;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: 12px 26px;
+  display: flex; align-items: center; justify-content: center;
+  padding: 18px 28px;
+}
+.load-card {
+  width: min(82%, 560px);
+  background: rgba(255,255,255,0.06);
+  border: 1.5px solid rgba(255,255,255,0.16);
+  border-radius: 18px;
+  padding: 20px 22px 18px;
   text-align: center;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.45);
 }
 .load-title {
-  font-size: clamp(20px, 4.6vh, 32px); font-weight: 900;
+  font-size: clamp(20px, 4.4vh, 30px); font-weight: 900;
   color: #ffe8f0; letter-spacing: 2px;
   text-shadow: -2px -2px 0 #7a2d4b, 2px -2px 0 #7a2d4b, -2px 2px 0 #7a2d4b, 2px 2px 0 #7a2d4b;
 }
 .load-sub {
-  font-size: clamp(12px, 2vh, 15px); color: #a8c0dd;
-  margin: 4px 0 10px; letter-spacing: 1px;
+  font-size: clamp(12px, 2vh, 15px); color: #b9cde6;
+  margin: 8px 0 14px; letter-spacing: 1px; font-weight: 700;
 }
 .load-bar-wrap {
-  width: min(80%, 520px); height: 10px;
+  width: 100%; height: 12px;
   background: rgba(255,255,255,0.12);
   border-radius: 10px; overflow: hidden;
   border: 1px solid rgba(255,255,255,0.2);
@@ -97,50 +105,23 @@ html, body {
 .load-bar {
   height: 100%; width: 0%;
   background: linear-gradient(90deg, #58a6ff, #ffd166);
-  transition: width 0.2s ease;
+  transition: width 0.18s ease;
 }
-.load-pct { font-size: 12px; color: #cfe2ff; margin-top: 4px; font-weight: 800; }
-
-.load-grid {
-  display: grid; grid-template-columns: repeat(4, 1fr);
-  gap: 7px; width: min(92%, 720px); margin: 9px 0;
+.load-pct {
+  font-size: 13px; color: #dceaff; margin-top: 6px; font-weight: 800;
 }
-.load-item {
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.14);
-  border-radius: 10px; padding: 5px 4px;
-  display: flex; flex-direction: column; align-items: center; gap: 2px;
+.load-note {
+  margin-top: 12px; font-size: 12.5px; line-height: 1.6;
+  color: #ffd166; font-weight: 700; min-height: 20px;
 }
-.load-thumb {
-  width: 42px; height: 42px; border-radius: 7px;
-  background: rgba(0,0,0,0.4);
-  display: flex; align-items: center; justify-content: center;
-  overflow: hidden; font-size: 18px; color: #9fb8d6;
+.load-note.err { color: #ff8b8b; }
+.load-note.ok { color: #7ee787; }
+.load-actions {
+  display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;
+  margin-top: 12px;
 }
-.load-thumb img { width: 100%; height: 100%; object-fit: contain; }
-.load-item[data-asset="bg"] .load-thumb img,
-.load-item[data-asset="classBg"] .load-thumb img,
-.load-item[data-asset="canteenBg"] .load-thumb img { object-fit: cover; }
-.load-name { font-size: 10px; color: #cbd8ea; font-weight: 700; }
-.load-state { font-size: 10px; font-weight: 800; color: #8fa8c4; }
-.load-item.ok .load-state { color: #7ee787; }
-.load-item.fail .load-state { color: #ff7b72; }
-.load-item.loading .load-state { color: #ffd166; }
-
-.load-footer {
-  min-height: 48px; display: flex; flex-direction: column;
-  align-items: center; gap: 5px; font-size: 12px;
-  color: #b7c9df; text-align: center; width: 92%;
-}
-.load-warn {
-  color: #ffb4b4; font-weight: 800; max-width: 92%;
-  font-size: 12px; line-height: 1.4;
-}
-.load-ok { color: #7ee787; font-weight: 800; }
-.load-optional { color: #ffd166; font-weight: 700; font-size: 11px; }
-.load-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .load-btn {
-  padding: 8px 16px; border-radius: 10px; border: 2px solid #fff;
+  padding: 8px 18px; border-radius: 10px; border: 2px solid #fff;
   background: linear-gradient(180deg, #ffd0de, #ff9fbd);
   color: #7a2445; font-weight: 900; font-size: 13px;
   cursor: pointer; box-shadow: 0 3px 0 #b9567a;
@@ -640,97 +621,62 @@ const nmText = document.getElementById("nmText");
 const nmTip = document.getElementById("nmTip");
 const nmAudio = document.getElementById("nmAudio");
 
-/* ================= 资源包配置与加载 ================= */
-const ASSET_VERSION = "?v=13";
+/* ================= 资源包配置 ================= */
+const CACHE_TAG = "?v=15";
 
 const ASSETS_CONFIG = [
-  {
-    key: "bg", label: "主界面背景", type: "image", blocking: true,
-    candidates: ["bg.jpg", "bg.jpeg", "bg.png", "bg.webp"]
-  },
-  {
-    key: "classBg", label: "教室背景", type: "image", blocking: false,
-    candidates: ["classroom.jpg", "classroom.jpeg", "classroom.png", "classroom.webp"]
-  },
-  {
-    key: "canteenBg", label: "餐厅背景", type: "image", blocking: false,
-    candidates: ["canteen.jpg", "canteen.jpeg", "canteen.png", "canteen.webp"]
-  },
-  {
-    key: "main", label: "主角立绘", type: "image", blocking: true,
-    candidates: ["zhujue.png", "zhujue.jpg", "zhujue.jpeg", "zhujue.webp"]
-  },
-  {
-    key: "jige", label: "鸡哥立绘", type: "image", blocking: true,
-    candidates: ["jige.png", "jige.jpg", "jige.jpeg", "jige.webp"]
-  },
-  {
-    key: "ayi", label: "打饭阿姨", type: "image", blocking: false,
-    candidates: ["ayi.png", "ayi.jpg", "ayi.jpeg", "ayi.webp"]
-  },
-  {
-    key: "audio", label: "午休音频", type: "audio", blocking: false,
-    candidates: ["nightmare.mp3", "nightmare.m4a", "nightmare.ogg", "nightmare.wav"]
-  }
+  { key: "bg", label: "主界面背景", type: "image", blocking: true, candidates: ["bg.jpg", "bg.jpeg", "bg.png", "bg.webp"] },
+  { key: "classBg", label: "教室背景", type: "image", blocking: false, candidates: ["classroom.jpg", "classroom.jpeg", "classroom.png", "classroom.webp"] },
+  { key: "canteenBg", label: "餐厅背景", type: "image", blocking: false, candidates: ["canteen.jpg", "canteen.jpeg", "canteen.png", "canteen.webp"] },
+  { key: "main", label: "主角立绘", type: "image", blocking: true, candidates: ["zhujue.png", "zhujue.jpg", "zhujue.jpeg", "zhujue.webp"] },
+  { key: "jige", label: "鸡哥立绘", type: "image", blocking: true, candidates: ["jige.png", "jige.jpg", "jige.jpeg", "jige.webp"] },
+  { key: "ayi", label: "打饭阿姨", type: "image", blocking: false, candidates: ["ayi.png", "ayi.jpg", "ayi.jpeg", "ayi.webp"] },
+  { key: "audio", label: "午休音频", type: "audio", blocking: false, candidates: ["nightmare.mp3", "nightmare.m4a", "nightmare.ogg", "nightmare.wav"] }
 ];
 
-const RES = {
-  bg: "", classBg: "", canteenBg: "",
-  main: "", jige: "", ayi: "", audio: ""
-};
-
+const RES = { bg: "", classBg: "", canteenBg: "", main: "", jige: "", ayi: "", audio: "" };
 let loadRunId = 0;
 let loadAutoTimer = null;
 let enteredHome = false;
 
+/* ================= 图层切换 ================= */
 function hideAllLayers() {
   [introLayer, loadLayer, pageLayer, vnLayer, mgLayer, nmLayer].forEach(el => {
     if (el) el.style.display = "none";
   });
 }
-function showIntroLayer(html) {
-  hideAllLayers();
-  introLayer.style.display = "block";
-  introLayer.innerHTML = html;
-}
-function showLoadLayer(html) {
-  hideAllLayers();
-  loadLayer.style.display = "block";
-  loadLayer.innerHTML = html;
-}
-function showPageLayer(html) {
-  hideAllLayers();
-  pageLayer.style.display = "block";
-  pageLayer.innerHTML = html;
-}
-function showVnLayer() {
-  hideAllLayers();
-  vnLayer.style.display = "block";
-}
-function showMgLayer() {
-  hideAllLayers();
-  mgLayer.style.display = "block";
-}
-function showNmLayer() {
-  hideAllLayers();
-  nmLayer.style.display = "flex";
-}
+function showIntroLayer(html) { hideAllLayers(); introLayer.style.display = "block"; introLayer.innerHTML = html; }
+function showLoadLayer(html) { hideAllLayers(); loadLayer.style.display = "block"; loadLayer.innerHTML = html; }
+function showPageLayer(html) { hideAllLayers(); pageLayer.style.display = "block"; pageLayer.innerHTML = html; }
+function showVnLayer() { hideAllLayers(); vnLayer.style.display = "block"; }
+function showMgLayer() { hideAllLayers(); mgLayer.style.display = "block"; }
+function showNmLayer() { hideAllLayers(); nmLayer.style.display = "flex"; }
 
+/* ================= 资源加载（可靠 + 超时） ================= */
 function loadImageCandidate(candidates) {
   return new Promise(resolve => {
     let idx = 0;
     function attempt() {
       if (idx >= candidates.length) return resolve(null);
-      const url = candidates[idx++] + ASSET_VERSION;
+      const url = candidates[idx++] + CACHE_TAG;
       const img = new Image();
-      img.onload = () => {
-        if (img.decode) {
-          img.decode().catch(() => {}).finally(() => resolve(url));
-        } else {
-          resolve(url);
-        }
+      let done = false;
+      const finish = (res) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        img.onload = null;
+        img.onerror = null;
+        resolve(res);
       };
-      img.onerror = () => attempt();
+      const timer = setTimeout(() => finish(url), 2600);
+      img.onload = () => finish(url);
+      img.onerror = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        attempt();
+      };
       img.src = url;
     }
     attempt();
@@ -744,27 +690,24 @@ function loadAudioCandidate(candidates) {
       if (idx >= candidates.length) return resolve(null);
       const url = candidates[idx++];
       const a = new Audio();
-      let settled = false;
-      let timer = null;
-
-      function done(result) {
-        if (settled) return;
-        settled = true;
-        if (timer) clearTimeout(timer);
+      let done = false;
+      const finish = (res) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
         a.oncanplaythrough = null;
         a.onloadeddata = null;
         a.onerror = null;
-        resolve(result);
-      }
-
-      timer = setTimeout(() => done(url), 3000);
+        resolve(res);
+      };
+      const timer = setTimeout(() => finish(url), 2800);
       a.preload = "auto";
-      a.oncanplaythrough = () => done(url);
-      a.onloadeddata = () => done(url);
+      a.oncanplaythrough = () => finish(url);
+      a.onloadeddata = () => finish(url);
       a.onerror = () => {
-        if (settled) return;
-        settled = true;
-        if (timer) clearTimeout(timer);
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
         a.oncanplaythrough = null;
         a.onloadeddata = null;
         a.onerror = null;
@@ -780,59 +723,26 @@ function loadAudioCandidate(candidates) {
 function renderLoadingScreen() {
   showLoadLayer(`
     <div class="load-screen">
-      <div class="load-title">${GAME_TITLE}</div>
-      <div class="load-sub">正在检查并更新资源包，请稍候...</div>
-      <div class="load-bar-wrap"><div class="load-bar" id="loadBar"></div></div>
-      <div class="load-pct" id="loadPct">0%</div>
-      <div class="load-grid" id="loadGrid"></div>
-      <div class="load-footer" id="loadFooter">
-        <div>下载完成后将自动进入开始界面</div>
+      <div class="load-card">
+        <div class="load-title">${GAME_TITLE}</div>
+        <div class="load-sub" id="loadStatus">正在更新资源包...</div>
+        <div class="load-bar-wrap"><div class="load-bar" id="loadBar"></div></div>
+        <div class="load-pct" id="loadPct">0%</div>
+        <div class="load-note" id="loadNote"></div>
+        <div class="load-actions" id="loadActions"></div>
       </div>
     </div>
   `);
-
-  const grid = document.getElementById("loadGrid");
-  grid.innerHTML = ASSETS_CONFIG.map(cfg => `
-    <div class="load-item" data-asset="${cfg.key}">
-      <div class="load-thumb">${cfg.type === "audio" ? "🎵" : "…"}</div>
-      <div class="load-name">${cfg.label}</div>
-      <div class="load-state">等待</div>
-    </div>
-  `).join("");
-}
-
-function setLoadItemState(key, state, url) {
-  const el = document.querySelector(`.load-item[data-asset="${key}"]`);
-  if (!el) return;
-  el.classList.remove("ok", "fail", "loading");
-  if (state) el.classList.add(state);
-  const stateEl = el.querySelector(".load-state");
-  const thumbEl = el.querySelector(".load-thumb");
-  const cfg = ASSETS_CONFIG.find(c => c.key === key);
-
-  if (state === "loading") {
-    if (stateEl) stateEl.textContent = "加载中";
-  } else if (state === "ok") {
-    if (stateEl) stateEl.textContent = "已加载";
-    if (thumbEl && cfg) {
-      if (cfg.type === "image" && url) {
-        thumbEl.innerHTML = `<img src="${url}" alt="">`;
-      } else if (cfg.type === "audio") {
-        thumbEl.innerHTML = "🎵";
-      }
-    }
-  } else if (state === "fail") {
-    if (stateEl) stateEl.textContent = "未找到";
-    if (thumbEl) thumbEl.innerHTML = "✕";
-  }
 }
 
 function updateLoadProgress(doneCount, total) {
   const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
   const bar = document.getElementById("loadBar");
   const pctEl = document.getElementById("loadPct");
+  const stEl = document.getElementById("loadStatus");
   if (bar) bar.style.width = pct + "%";
   if (pctEl) pctEl.textContent = pct + "%";
+  if (stEl) stEl.textContent = `正在更新资源包 (${doneCount}/${total})...`;
 }
 
 function runAssetLoad() {
@@ -840,8 +750,10 @@ function runAssetLoad() {
   enteredHome = false;
   if (loadAutoTimer) { clearTimeout(loadAutoTimer); loadAutoTimer = null; }
 
-  const footer = document.getElementById("loadFooter");
-  if (footer) footer.innerHTML = "<div>正在检测资源文件...</div>";
+  const note = document.getElementById("loadNote");
+  const actions = document.getElementById("loadActions");
+  if (note) { note.textContent = ""; note.className = "load-note"; }
+  if (actions) actions.innerHTML = "";
 
   const total = ASSETS_CONFIG.length;
   let doneCount = 0;
@@ -849,15 +761,19 @@ function runAssetLoad() {
   updateLoadProgress(0, total);
 
   ASSETS_CONFIG.forEach(cfg => {
-    setLoadItemState(cfg.key, "loading");
     const task = cfg.type === "image"
       ? loadImageCandidate(cfg.candidates)
       : loadAudioCandidate(cfg.candidates);
 
     task.then(url => {
       if (runId !== loadRunId) return;
-      results[cfg.key] = url;
-      setLoadItemState(cfg.key, url ? "ok" : "fail", url);
+      results[cfg.key] = url || "";
+      doneCount++;
+      updateLoadProgress(doneCount, total);
+      if (doneCount >= total) onAllAssetsLoaded(results, runId);
+    }).catch(() => {
+      if (runId !== loadRunId) return;
+      results[cfg.key] = "";
       doneCount++;
       updateLoadProgress(doneCount, total);
       if (doneCount >= total) onAllAssetsLoaded(results, runId);
@@ -884,8 +800,9 @@ function onAllAssetsLoaded(results, runId) {
     try { nmAudio.load(); } catch(e) {}
   }
 
-  const footer = document.getElementById("loadFooter");
-  if (!footer) return;
+  const note = document.getElementById("loadNote");
+  const actions = document.getElementById("loadActions");
+  if (!note || !actions) return;
 
   const blockingMissing = ASSETS_CONFIG
     .filter(c => c.blocking && !results[c.key])
@@ -896,28 +813,24 @@ function onAllAssetsLoaded(results, runId) {
     .map(c => `${c.label}(${c.candidates[0]})`);
 
   if (blockingMissing.length === 0) {
-    let html = `<div class="load-ok">资源包加载完成，即将进入开始界面...</div>`;
-    if (optionalMissing.length > 0) {
-      html += `<div class="load-optional">可选资源未找到：${optionalMissing.join("、")}（使用默认效果）</div>`;
-    }
-    footer.innerHTML = html;
+    note.className = "load-note ok";
+    note.textContent = optionalMissing.length
+      ? `资源包已就绪（可选缺失：${optionalMissing.join("、")}，使用默认效果）`
+      : "资源包已就绪，正在进入开始界面...";
+
     loadAutoTimer = setTimeout(() => {
       if (enteredHome) return;
       enteredHome = true;
       renderHome();
-    }, 1100);
+    }, 700);
   } else {
-    let html = `<div class="load-warn">核心资源未找到：${blockingMissing.join("、")}</div>`;
-    if (optionalMissing.length > 0) {
-      html += `<div class="load-optional">其他未找到：${optionalMissing.join("、")}</div>`;
-    }
-    html += `
-      <div class="load-actions">
-        <button class="load-btn ghost" onclick="runAssetLoad()">重新检测</button>
-        <button class="load-btn" onclick="skipLoadAndEnter()">忽略并进入</button>
-      </div>
+    note.className = "load-note err";
+    note.textContent = `核心资源缺失：${blockingMissing.join("、")}。请检查仓库根目录文件名是否为全小写。`;
+
+    actions.innerHTML = `
+      <button class="load-btn ghost" onclick="playSound('click');runAssetLoad()">重新检测</button>
+      <button class="load-btn" onclick="skipLoadAndEnter()">仍然进入</button>
     `;
-    footer.innerHTML = html;
   }
 }
 
@@ -1221,7 +1134,7 @@ function loadProgress() {
   } catch(e) { toast("读取失败"); }
 }
 
-/* ================= 开场 → 加载资源 → 主界面 ================= */
+/* ================= 开场 ================= */
 function renderIntro() {
   clearTyping(); clearMiniGame(); clearNightmare();
   introIndex = 0; transitioning = false;
@@ -1244,7 +1157,7 @@ function nextIntro() {
     setTimeout(() => {
       renderLoadingScreen();
       runAssetLoad();
-    }, 650);
+    }, 500);
   }
 }
 
