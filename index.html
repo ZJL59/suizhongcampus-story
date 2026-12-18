@@ -80,7 +80,7 @@ html, body {
 }
 .home-screen::before {
   content: ""; position: absolute; inset: 0;
-  background: linear-gradient(180deg, rgba(20,25,32,0.46) 0%, rgba(20,25,32,0.28) 45%, rgba(20,25,32,0.55) 100%);
+  background: linear-gradient(90deg, rgba(20,25,32,0.62) 0%, rgba(20,25,32,0.22) 58%, rgba(20,25,32,0.32) 100%);
   z-index: -1;
 }
 .home-bg-photo {
@@ -107,8 +107,8 @@ html, body {
 .top-pill.yellow { background: #ffd166; color: #6b4a00; }
 
 .hero-area {
-  margin: 2px auto 0; z-index: 2; max-width: 84%;
-  text-align: center; animation: titleIn 0.6s 0.15s both;
+  margin: 2px 0 0; z-index: 2; max-width: 64%;
+  text-align: left; animation: titleIn 0.6s 0.15s both;
 }
 @keyframes titleIn {
   from { opacity: 0; transform: translateY(-12px); }
@@ -132,8 +132,9 @@ html, body {
   text-shadow: 0 2px 6px rgba(0,0,0,0.7); margin: 0;
 }
 .menu-area {
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 10px; z-index: 2; width: 100%; margin: auto 0 18px;
+  display: flex; flex-direction: column; align-items: flex-start;
+  justify-content: flex-start; gap: 10px; z-index: 2; width: 100%;
+  margin: auto 0 18px;
 }
 .game-btn {
   border-radius: 12px; border: 2px solid #fff; font-weight: 900;
@@ -156,7 +157,7 @@ html, body {
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 .sub-menu {
-  display: flex; justify-content: center; align-items: center;
+  display: flex; justify-content: flex-start; align-items: center;
   gap: 10px; flex-wrap: wrap; width: 100%;
 }
 .game-btn.secondary {
@@ -230,13 +231,23 @@ html, body {
 .tag.locked { background: #e5e0e3; color: #7e747a; }
 .hint { color: #9c8b94; font-size: 14px; text-align: center; margin-top: 14px; }
 
-/* ===== 原神风视觉小说界面 ===== */
+/* ===== 视觉小说界面 ===== */
 .vn-screen {
   position: relative; width: 100%; height: 100%; overflow: hidden;
   background:
     radial-gradient(circle at 50% 25%, rgba(190, 220, 215, 0.35), transparent 60%),
     linear-gradient(180deg, #6f8f8b 0%, #486a6d 48%, #263f46 100%);
   background-size: cover; background-position: center;
+}
+.vn-screen.bg-canteen {
+  background:
+    radial-gradient(circle at 50% 20%, rgba(255, 225, 170, 0.45), transparent 60%),
+    linear-gradient(180deg, #d7a86e 0%, #9a6b45 50%, #4b3524 100%);
+}
+.vn-screen.bg-class {
+  background:
+    radial-gradient(circle at 50% 20%, rgba(215, 230, 245, 0.45), transparent 60%),
+    linear-gradient(180deg, #6e8fa8 0%, #4a687d 50%, #2a3c4a 100%);
 }
 .vn-bg-img {
   position: absolute; inset: 0; width: 100%; height: 100%;
@@ -252,9 +263,7 @@ html, body {
   display: flex; justify-content: space-between; align-items: center;
   z-index: 6; gap: 8px;
 }
-.vn-top-left {
-  display: flex; gap: 8px; align-items: center;
-}
+.vn-top-left { display: flex; gap: 8px; align-items: center; }
 .vn-back {
   background: rgba(15, 22, 26, 0.62);
   color: #f3e6c4;
@@ -266,10 +275,7 @@ html, body {
   cursor: pointer;
   backdrop-filter: blur(4px);
 }
-.vn-back:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
+.vn-back:disabled { opacity: 0.4; cursor: not-allowed; }
 .vn-label {
   background: rgba(15, 22, 26, 0.5);
   color: #e9dfc8;
@@ -353,6 +359,142 @@ html, body {
   color: #e8dfcc; border-color: rgba(255,255,255,0.3);
 }
 
+/* ===== 小游戏通用 ===== */
+.mg-screen {
+  position: relative; width: 100%; height: 100%; overflow: hidden;
+  background: #141821; color: #fff;
+  display: flex; flex-direction: column;
+}
+.mg-topbar {
+  position: absolute; top: 10px; left: 14px; right: 14px;
+  display: flex; justify-content: space-between; align-items: center;
+  z-index: 20;
+}
+.mg-stage {
+  position: relative; flex: 1; width: 100%; height: 100%; overflow: hidden;
+}
+.mg-overlay {
+  position: absolute; inset: 0; z-index: 30;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: rgba(8, 10, 16, 0.72);
+  backdrop-filter: blur(4px);
+  text-align: center; padding: 20px;
+}
+.mg-title {
+  font-size: clamp(20px, 4.4vh, 30px);
+  font-weight: 900; color: #ffe29a; margin-bottom: 8px;
+  text-shadow: 0 2px 10px rgba(255, 200, 100, 0.35);
+}
+.mg-desc {
+  font-size: 14px; line-height: 1.7; color: #e7e2d6;
+  max-width: 520px; margin-bottom: 16px;
+}
+.mg-btn {
+  padding: 10px 22px; border-radius: 12px; border: 2px solid #fff;
+  background: linear-gradient(180deg, #ffd0de, #ff9fbd);
+  color: #7a2445; font-size: 15px; font-weight: 900; cursor: pointer;
+  box-shadow: 0 4px 0 #b9567a;
+}
+.mg-btn:active { transform: scale(0.96); }
+
+/* 梦境小游戏 */
+.mg-dream {
+  background:
+    radial-gradient(circle at 30% 30%, rgba(170, 140, 255, 0.35), transparent 55%),
+    radial-gradient(circle at 75% 70%, rgba(110, 200, 255, 0.32), transparent 55%),
+    linear-gradient(160deg, #19132e 0%, #1e2b4d 55%, #10202f 100%);
+}
+.mg-dream-hud {
+  position: absolute; top: 56px; left: 0; right: 0;
+  display: flex; justify-content: center; gap: 18px; z-index: 25;
+  font-size: 13px; font-weight: 800; color: #ffe9b0;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+}
+.dream-orb {
+  position: absolute;
+  width: 58px; height: 58px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; font-weight: 900; color: #34244f;
+  background: radial-gradient(circle at 35% 35%, #fff6c7, #ffd36e 55%, #ffa94d 100%);
+  box-shadow: 0 0 18px rgba(255, 220, 130, 0.85);
+  cursor: pointer; user-select: none;
+  animation: orbIn 0.22s ease;
+  z-index: 26;
+}
+@keyframes orbIn {
+  from { transform: scale(0.4); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* 跑酷/超车小游戏 */
+.mg-run {
+  background: linear-gradient(180deg, #9fd0ea 0%, #e4f2f9 42%, #cdb799 42%, #9d8468 100%);
+}
+.mg-run canvas { display: block; width: 100%; height: 100%; }
+.mg-run-hud {
+  position: absolute; top: 56px; left: 14px; right: 14px;
+  display: flex; justify-content: space-between; align-items: center;
+  z-index: 25; pointer-events: none;
+}
+.mg-run-progress {
+  flex: 1; height: 12px; border-radius: 10px;
+  background: rgba(20, 30, 40, 0.35); overflow: hidden; margin-right: 12px;
+  border: 1.5px solid rgba(255,255,255,0.65);
+}
+.mg-run-bar {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, #ffd166, #ff8c69);
+  transition: width 0.1s linear;
+}
+.mg-run-pct {
+  font-size: 13px; font-weight: 900; color: #2b3a4a;
+  background: rgba(255,255,255,0.85); padding: 3px 9px; border-radius: 10px;
+}
+.mg-jump-btn {
+  position: absolute; right: 22px; bottom: 22px; z-index: 26;
+  width: 86px; height: 86px; border-radius: 50%;
+  border: 3px solid #fff;
+  background: linear-gradient(180deg, #ffd0de, #ff9fbd);
+  color: #7a2445; font-size: 16px; font-weight: 900;
+  box-shadow: 0 5px 0 #b9567a;
+  cursor: pointer;
+}
+.mg-overtake-info {
+  position: absolute; top: 92px; left: 16px; z-index: 25;
+  font-size: 13px; font-weight: 900; color: #3b2a18;
+  background: rgba(255,255,255,0.82); padding: 4px 10px; border-radius: 10px;
+}
+
+/* ===== 诡异黑屏梦境 ===== */
+.nightmare-screen {
+  position: relative; width: 100%; height: 100%;
+  background: #000; color: #e8e8e8;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 24px 48px; text-align: center; user-select: none;
+  overflow: hidden;
+}
+.nightmare-text {
+  font-family: "Songti SC", "STSong", Georgia, serif;
+  font-size: clamp(16px, 3.2vh, 24px);
+  line-height: 1.9; letter-spacing: 2px;
+  color: #f2f2f2; max-width: 86%;
+  word-break: break-all;
+  text-shadow: 0 0 10px rgba(255,255,255,0.18);
+  white-space: pre-wrap;
+}
+.nightmare-tip {
+  margin-top: 28px;
+  font-size: 13px; color: rgba(255,255,255,0.55);
+  font-family: sans-serif; letter-spacing: 1px;
+}
+.nightmare-btn {
+  margin-top: 26px;
+  padding: 10px 24px; border-radius: 12px; border: 2px solid #fff;
+  background: #222; color: #fff; font-size: 15px; font-weight: 800;
+  cursor: pointer;
+}
+.nightmare-btn:active { transform: scale(0.96); }
+
 /* ===== 关于页红色置顶声明 ===== */
 .about-red {
   background: #fff5f5; border: 2px solid #f3b4b4; border-left: 6px solid #d93025;
@@ -408,13 +550,31 @@ const GAME_BADGE = "高三校园互动日常";
 const GAME_SUBTITLE = "记录睢中校园的每一天";
 const BG_IMAGE = "bg.jpg";
 
+/* 午休黑屏梦境音频：上传 nightmare.mp3 到仓库根目录即可；没有则自动用内置合成音效 */
+const NIGHTMARE_AUDIO = "nightmare.mp3";
+
 const CHAR = {
   main: "zhujue.png",
   tongzhuo: "tongzhuo.png",
-  jige: "jige.png"
+  jige: "jige.png",
+  ayi: "ayi.png"
+};
+
+const SPEAKER_AVATARS = {
+  "你": { side: "left", img: CHAR.main },
+  "主角": { side: "left", img: CHAR.main },
+  "你（心想）": { side: "left", img: CHAR.main },
+  "你(心想)": { side: "left", img: CHAR.main },
+  "鸡哥": { side: "right", img: CHAR.jige },
+  "同桌": { side: "right", img: CHAR.tongzhuo },
+  "打饭阿姨": { side: "right", img: CHAR.ayi }
 };
 
 const CLASS_BG = "classroom.jpg";
+const CANTEEN_BG = "canteen.jpg";
+
+const NIGHTMARE_TEXT =
+  "我乌了耶嘿哈撒给😡我是废废已废废😞库奇马奇一给给🐴马奇一给给🐎这冷蹦一楞蹦😨冷蹦妈咪贝贝哄🤬冷蹦冷蹦一冷蹦🥶我这窝囊的前半生😭我乌了耶嘿哈撒给😡我是废废已废废😩库奇马奇一给给🐴马奇一给给🐎急急那如律令😱妈咪贝贝哄🤬这冷蹦一楞蹦🤪冷蹦嘣出了一个坑🕳️这冷蹦一楞蹦🥴冷蹦妈咪贝贝哄🥵";
 
 const INTRO_LINES = [
   "你是一名高三学生",
@@ -444,23 +604,19 @@ const IDENTITIES = {
   board: { id: "board", name: "苦逼的住宿生" }
 };
 
-/* ===== 共用：早读 + 鸡哥剧情 ===== */
+/* ===== 共用剧情：早读 → 鸡哥 → 语文课梦境 → 午饭跑酷 → 食堂 → 午休黑屏 ===== */
 const SHARED_MORNING_READING = {
   mr_1: {
     type: "line",
     speaker: "旁白",
     text: "开始上早读，同学们都在激情地背书，你也在背着英语单词。",
     bg: CLASS_BG,
-    charLeft: CHAR.main,
-    charRight: "",
     next: "mr_2"
   },
   mr_2: {
     type: "line",
     speaker: "旁白",
     text: "但是你听到同桌在那里唱歌，仔细一听，原来是《演员》。",
-    charLeft: "",
-    charRight: CHAR.tongzhuo,
     next: "mr_3"
   },
   mr_3: {
@@ -479,47 +635,194 @@ const SHARED_MORNING_READING = {
     type: "line",
     speaker: "旁白",
     text: "早读过后，你接了杯水回到座位。刚坐下，你就注意到你的朋友“鸡哥”在座位上局促不安。",
-    charLeft: CHAR.main,
-    charRight: "",
     next: "jg_2"
   },
   jg_2: {
     type: "line",
     speaker: "你",
     text: "你怎么了，鸡哥？",
-    charLeft: CHAR.main,
-    charRight: CHAR.jige,
     next: "jg_3"
   },
   jg_3: {
     type: "line",
     speaker: "鸡哥",
     text: "我起得晚，没买早餐，你明天能给我买 10 个鸡蛋吗？",
-    charLeft: "",
-    charRight: CHAR.jige,
     next: "jg_4"
   },
   jg_4: {
     type: "line",
     speaker: "系统提示",
     text: "你接受了朋友鸡哥的请求：给他买 10 个鸡蛋。",
-    charLeft: CHAR.main,
-    charRight: CHAR.jige,
     next: "jg_5"
   },
   jg_5: {
     type: "line",
     speaker: "旁白",
     text: "你表示很疑惑，虽然不知道他为什么早餐要吃 10 个鸡蛋，但你还是接下了这个请求。",
-    charLeft: CHAR.main,
-    charRight: "",
+    next: "bell_1"
+  },
+
+  /* 上课 + 梦境 */
+  bell_1: {
+    type: "line",
+    speaker: "旁白",
+    text: "在你与鸡哥交谈的过程中，上课铃声也随之打响。",
+    next: "bell_2"
+  },
+  bell_2: {
+    type: "line",
+    speaker: "旁白",
+    text: "你开始上课，第一节是语文课。你听着语文老师的讲课，不知不觉陷入了沉睡中……",
+    next: "mg_dream"
+  },
+  mg_dream: {
+    type: "minigame",
+    game: "dream",
+    title: "梦境副本 · 破梦寻光",
+    desc: "在语文课的梦境里，点击发光的“晨光碎片”9 次，就能把自己叫醒。限时 15 秒。",
+    next: "lunch_wake_1"
+  },
+
+  /* 醒来 + 午饭 + 跑酷 */
+  lunch_wake_1: {
+    type: "line",
+    speaker: "旁白",
+    text: "你猛地醒来，发现一上午已经过去了。",
+    next: "lunch_wake_2"
+  },
+  lunch_wake_2: {
+    type: "line",
+    speaker: "旁白",
+    text: "到了午饭时间，你起身去吃饭。",
+    next: "mg_run"
+  },
+  mg_run: {
+    type: "minigame",
+    game: "run",
+    title: "干饭冲刺 · 超越慢跑大军",
+    desc: "点击屏幕或右下角“冲”加速，超过前面一群慢吞吞的同学，冲到餐厅！",
+    next: "ct_1"
+  },
+
+  /* 食堂：背景为餐厅 */
+  ct_1: {
+    type: "line",
+    speaker: "旁白",
+    bg: CANTEEN_BG,
+    text: "到达食堂，你冲进了餐厅，发现比你快的人有很多。于是你就随便找了一家窗口。",
+    next: "ct_2"
+  },
+  ct_2: {
+    type: "line",
+    speaker: "你",
+    text: "来碗米饭，加个鸡腿和那个菜。",
+    next: "ct_3"
+  },
+  ct_3: {
+    type: "line",
+    speaker: "打饭阿姨",
+    text: "小，刷卡。鸡腿还有这个是吧？我给你多打点。",
+    next: "ct_4"
+  },
+  ct_4: {
+    type: "line",
+    speaker: "你",
+    text: "谢谢姨。",
+    next: "ct_5"
+  },
+  ct_5: {
+    type: "line",
+    speaker: "打饭阿姨",
+    text: "不客气。",
+    next: "ct_6"
+  },
+  ct_6: {
+    type: "line",
+    speaker: "旁白",
+    text: "你端着碗，找到一个空位置坐下。",
+    next: "ct_7"
+  },
+  ct_7: {
+    type: "line",
+    speaker: "你（心想）",
+    text: "学校的饭真实惠啊，6 块钱就有一大碗米饭，还有鸡腿。",
+    next: "ct_8"
+  },
+  ct_8: {
+    type: "line",
+    speaker: "旁白",
+    text: "你心满意足地开始享用午饭。",
+    next: "ct_9"
+  },
+  ct_9: {
+    type: "line",
+    speaker: "旁白",
+    text: "吃饭的时候，你忽然发现左前方鸡哥也在那里吃。你看到他米饭里放着一整碗鸡蛋，有些奇怪。",
+    next: "ct_10"
+  },
+  ct_10: {
+    type: "line",
+    speaker: "你（心想）",
+    text: "怎么吃米饭还吃那么多鸡蛋？真是个奇怪的人……哦不对，是鸡。",
+    next: "ct_11"
+  },
+  ct_11: {
+    type: "line",
+    speaker: "旁白",
+    bg: CLASS_BG,
+    text: "吃完饭后，你便回到了教室。",
+    next: "lst_1"
+  },
+
+  /* 下午：听力 → 午休 → 黑屏梦 → 惊醒 → 学一下午 */
+  lst_1: {
+    type: "line",
+    speaker: "旁白",
+    bg: CLASS_BG,
+    text: "回到教室后，你在班级里面听完英语听力。",
+    next: "lst_2"
+  },
+  lst_2: {
+    type: "line",
+    speaker: "旁白",
+    text: "听力结束后，就开始了你的午休。你渐渐进入梦乡……",
+    next: "nightmare_1"
+  },
+  nightmare_1: {
+    type: "nightmare",
+    text: NIGHTMARE_TEXT,
+    next: "nm_wake_1"
+  },
+  nm_wake_1: {
+    type: "line",
+    speaker: "旁白",
+    bg: CLASS_BG,
+    text: "你被惊醒了。",
+    next: "nm_wake_2"
+  },
+  nm_wake_2: {
+    type: "line",
+    speaker: "你（心想）",
+    text: "这啥阴，我 c 了，吓死我了。",
+    next: "nm_wake_3"
+  },
+  nm_wake_3: {
+    type: "line",
+    speaker: "你（心想）",
+    text: "这阴间玩意儿怎么在我的梦里……",
+    next: "nm_wake_4"
+  },
+  nm_wake_4: {
+    type: "line",
+    speaker: "旁白",
+    text: "你有些害怕，午睡了之后，你便学习了一整个下午……",
     next: "end"
   }
 };
 
 /* ================= 住宿生 第一天 ================= */
 const STORY_BOARD_DAY1 = {
-  start: { type: "line", speaker: "旁白", text: "早上 5:40，手表的闹钟将你震醒。", charLeft: CHAR.main, charRight: "", next: "choice1" },
+  start: { type: "line", speaker: "旁白", text: "早上 5:40，手表的闹钟将你震醒。", next: "choice1" },
   choice1: {
     type: "choice",
     prompt: "你要怎么做？",
@@ -542,7 +845,7 @@ const STORY_BOARD_DAY1 = {
 
 /* ================= 走读生 第一天 ================= */
 const STORY_DAY_DAY1 = {
-  start: { type: "line", speaker: "旁白", text: "早上 6:40，闹钟将你叫醒了。", charLeft: CHAR.main, charRight: "", next: "wash" },
+  start: { type: "line", speaker: "旁白", text: "早上 6:40，闹钟将你叫醒了。", next: "wash" },
   wash: { type: "line", speaker: "旁白", text: "你花了 30 分钟洗漱完下楼。", next: "choice_transport" },
   choice_transport: {
     type: "choice",
@@ -591,7 +894,7 @@ function setUnlocked(identity, n) {
   saveAllUnlocked(obj);
 }
 
-/* ===== 音效 ===== */
+/* ===== 音效 + 梦境音频 ===== */
 let audioCtx = null;
 function initAudio() {
   try {
@@ -638,16 +941,140 @@ function playSound(type = "click") {
 }
 document.addEventListener("pointerdown", initAudio, { once: true });
 
+/* 午休梦境专属音频控制 */
+let nmAudioEl = null;
+let nmSynthStop = null;
+
+function stopNightmareAudio() {
+  if (nmAudioEl) {
+    try {
+      nmAudioEl.pause();
+      nmAudioEl.currentTime = 0;
+    } catch(e) {}
+  }
+  if (typeof nmSynthStop === "function") {
+    try { nmSynthStop(); } catch(e) {}
+    nmSynthStop = null;
+  }
+}
+
+function startSynthNightmareAudio() {
+  if (nmSynthStop) return;
+  try {
+    initAudio(); if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const master = audioCtx.createGain();
+    master.gain.setValueAtTime(0.0001, now);
+    master.gain.exponentialRampToValueAtTime(0.09, now + 0.4);
+    master.connect(audioCtx.destination);
+
+    const osc1 = audioCtx.createOscillator();
+    osc1.type = "sawtooth";
+    osc1.frequency.setValueAtTime(55, now);
+
+    const lfo = audioCtx.createOscillator();
+    lfo.type = "sine";
+    lfo.frequency.setValueAtTime(0.35, now);
+    const lfoGain = audioCtx.createGain();
+    lfoGain.gain.setValueAtTime(18, now);
+    lfo.connect(lfoGain);
+    lfoGain.connect(osc1.frequency);
+
+    const osc2 = audioCtx.createOscillator();
+    osc2.type = "square";
+    osc2.frequency.setValueAtTime(110, now);
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(480, now);
+    filter.Q.setValueAtTime(6, now);
+
+    const g2 = audioCtx.createGain();
+    g2.gain.setValueAtTime(0.28, now);
+
+    osc1.connect(filter);
+    osc2.connect(g2);
+    g2.connect(filter);
+    filter.connect(master);
+
+    osc1.start(now);
+    osc2.start(now);
+    lfo.start(now);
+
+    nmSynthStop = () => {
+      try {
+        const t = audioCtx.currentTime;
+        master.gain.cancelScheduledValues(t);
+        master.gain.setValueAtTime(master.gain.value || 0.09, t);
+        master.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+        osc1.stop(t + 0.18);
+        osc2.stop(t + 0.18);
+        lfo.stop(t + 0.18);
+        setTimeout(() => { try { master.disconnect(); } catch(e) {} }, 240);
+      } catch(e) {}
+    };
+  } catch(e) {}
+}
+
+function startNightmareAudio() {
+  stopNightmareAudio();
+  initAudio();
+
+  if (NIGHTMARE_AUDIO) {
+    try {
+      if (!nmAudioEl) {
+        nmAudioEl = new Audio(NIGHTMARE_AUDIO);
+        nmAudioEl.loop = true;
+        nmAudioEl.preload = "auto";
+      }
+      nmAudioEl.onerror = () => {
+        startSynthNightmareAudio();
+      };
+      nmAudioEl.currentTime = 0;
+      const p = nmAudioEl.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => {
+          startSynthNightmareAudio();
+        });
+      }
+      return;
+    } catch(e) {
+      startSynthNightmareAudio();
+      return;
+    }
+  }
+  startSynthNightmareAudio();
+}
+
 /* ================= 逻辑 ================= */
 const app = document.getElementById("app");
 let introIndex = 0;
 let storyState = null;
 let transitioning = false;
 
-/* 打字机状态 */
 let typingTimer = null;
 let isTyping = false;
 let fullText = "";
+
+let mgTimers = [];
+let mgRaf = null;
+let mgCleanup = null;
+let nightmareTimers = [];
+let nightmareRunning = false;
+
+function clearNightmare() {
+  nightmareTimers.forEach(t => { clearInterval(t); clearTimeout(t); });
+  nightmareTimers = [];
+  nightmareRunning = false;
+  stopNightmareAudio();
+}
+
+function clearMiniGame() {
+  mgTimers.forEach(t => { clearInterval(t); clearTimeout(t); });
+  mgTimers = [];
+  if (mgRaf) { cancelAnimationFrame(mgRaf); mgRaf = null; }
+  if (typeof mgCleanup === "function") { try { mgCleanup(); } catch(e) {} mgCleanup = null; }
+}
 
 function toast(msg) {
   const t = document.getElementById("toast");
@@ -674,9 +1101,7 @@ function startTypewriter(text) {
     const nowEl = document.querySelector(".vn-text");
     if (!nowEl) { clearTyping(); return; }
     nowEl.textContent = fullText.slice(0, i);
-    if (i >= fullText.length) {
-      clearTyping();
-    }
+    if (i >= fullText.length) clearTyping();
   }, 42);
 }
 
@@ -686,7 +1111,6 @@ function finishTypingNow() {
   if (nowEl) nowEl.textContent = fullText;
 }
 
-/* 存档 */
 function saveProgress() {
   try {
     const data = {
@@ -708,6 +1132,7 @@ function saveProgress() {
 
 function loadProgress() {
   playSound("click");
+  clearMiniGame(); clearNightmare();
   try {
     const raw = localStorage.getItem(KEY_SAVE);
     if (!raw) { toast("暂无存档"); return; }
@@ -730,7 +1155,7 @@ function loadProgress() {
         charRight: data.charRight || "",
         history: Array.isArray(data.history) ? data.history : []
       };
-      renderStoryNode();
+      renderStoryNode(true);
       toast("已读取存档");
     } else {
       storyState = null;
@@ -741,6 +1166,7 @@ function loadProgress() {
 }
 
 function renderIntro() {
+  clearTyping(); clearMiniGame(); clearNightmare();
   introIndex = 0; transitioning = false;
   app.onclick = nextIntro; showIntroLine();
 }
@@ -760,7 +1186,7 @@ function nextIntro() {
 }
 
 function renderHome() {
-  clearTyping();
+  clearTyping(); clearMiniGame(); clearNightmare();
   app.onclick = null; storyState = null; saveProgress();
   const bgHtml = BG_IMAGE ? `<img class="home-bg-photo" src="${BG_IMAGE}" onerror="this.style.display='none'" alt="">` : "";
   app.innerHTML = `
@@ -797,6 +1223,7 @@ function enterChapterOne() {
 }
 
 function renderIdentitySelect() {
+  clearMiniGame(); clearNightmare();
   storyState = null;
   app.innerHTML = `
     <div class="vn-screen">
@@ -823,7 +1250,7 @@ function renderIdentitySelect() {
 function chooseIdentity(id) { setIdentity(id); saveProgress(); renderChapterOneDays(id); }
 
 function renderChapterOneDays(identity) {
-  clearTyping();
+  clearTyping(); clearMiniGame(); clearNightmare();
   storyState = null; saveProgress();
   const idName = IDENTITIES[identity].name;
   const unlocked = getUnlocked(identity);
@@ -849,6 +1276,7 @@ function renderChapterOneDays(identity) {
 }
 
 function openDay(identity, dayId) {
+  clearMiniGame(); clearNightmare();
   const story = STORIES[identity] && STORIES[identity][dayId];
   if (!story) { toast("该天剧情待补充"); return; }
   storyState = {
@@ -860,24 +1288,50 @@ function openDay(identity, dayId) {
   renderStoryNode();
 }
 
-/* 根据说话人决定左右立绘 */
 function applySpeakerAvatars(node, st) {
-  if (node.charLeft !== undefined) st.charLeft = node.charLeft;
-  if (node.charRight !== undefined) st.charRight = node.charRight;
+  const sp = node.speaker || "旁白";
 
-  if (node.speaker === "你" || node.speaker === "主角") {
-    st.charLeft = CHAR.main;
+  if (sp === "旁白" || sp === "系统提示") {
+    st.charLeft = "";
     st.charRight = "";
-  } else if (node.speaker === "鸡哥") {
+    return;
+  }
+
+  if (SPEAKER_AVATARS[sp]) {
+    const a = SPEAKER_AVATARS[sp];
+    if (a.side === "left") {
+      st.charLeft = a.img;
+      st.charRight = "";
+    } else {
+      st.charLeft = "";
+      st.charRight = a.img;
+    }
+    return;
+  }
+
+  if (node.charRight) {
     st.charLeft = "";
-    st.charRight = CHAR.jige;
-  } else if (node.speaker === "同桌") {
+    st.charRight = node.charRight;
+  } else if (node.charLeft) {
+    st.charRight = "";
+    st.charLeft = node.charLeft;
+  } else {
     st.charLeft = "";
-    st.charRight = CHAR.tongzhuo;
+    st.charRight = "";
   }
 }
 
+function getBgClass(bgName) {
+  if (bgName === CANTEEN_BG) return " bg-canteen";
+  if (bgName === CLASS_BG) return " bg-class";
+  return "";
+}
+
 function renderStoryNode(fromHistory = false) {
+  clearMiniGame();
+  clearTyping();
+  clearNightmare();
+
   const st = storyState; if (!st) return;
   let node = st.story[st.nodeId]; if (!node) return;
 
@@ -887,7 +1341,6 @@ function renderStoryNode(fromHistory = false) {
     if (!node) return;
   }
 
-  // 记录历史（除了返回时）
   if (!fromHistory) {
     if (!Array.isArray(st.history)) st.history = [];
     const last = st.history[st.history.length - 1];
@@ -899,7 +1352,7 @@ function renderStoryNode(fromHistory = false) {
         charLeft: st.charLeft || "",
         charRight: st.charRight || ""
       });
-      if (st.history.length > 50) st.history.shift();
+      if (st.history.length > 60) st.history.shift();
     }
   }
 
@@ -907,19 +1360,30 @@ function renderStoryNode(fromHistory = false) {
 
   const identityName = IDENTITIES[st.identity].name;
   const dayTitle = DAY_LIST.find(d => d.id === st.dayId).title;
+  const canBack = Array.isArray(st.history) && st.history.length > 1;
 
   if (node.bg !== undefined) st.bg = node.bg;
+
+  if (node.type === "nightmare") {
+    renderNightmare(node);
+    return;
+  }
+
+  if (node.type === "minigame") {
+    renderMiniGameNode(node, st, identityName, dayTitle, canBack);
+    return;
+  }
+
   applySpeakerAvatars(node, st);
 
+  const bgClass = getBgClass(st.bg);
   const bgHtml = st.bg ? `<img class="vn-bg-img" src="${st.bg}" onerror="this.style.display='none'" alt="">` : "";
   const leftHtml = st.charLeft ? `<img class="vn-char-left" src="${st.charLeft}" onerror="this.style.display='none'" alt="">` : "";
   const rightHtml = st.charRight ? `<img class="vn-char-right" src="${st.charRight}" onerror="this.style.display='none'" alt="">` : "";
 
-  const canBack = Array.isArray(st.history) && st.history.length > 1;
-
   if (node.type === "line") {
     app.innerHTML = `
-      <div class="vn-screen">
+      <div class="vn-screen${bgClass}">
         ${bgHtml}<div class="vn-bg-tint"></div>${leftHtml}${rightHtml}
         <div class="vn-topbar">
           <div class="vn-top-left">
@@ -939,14 +1403,16 @@ function renderStoryNode(fromHistory = false) {
     `;
     startTypewriter(node.text);
   } else if (node.type === "choice") {
+    st.charLeft = "";
+    st.charRight = "";
     let opts = "";
     node.options.forEach(o => {
       const mode = o.setMode || "";
       opts += `<button class="vn-choice" onclick="playSound('choice');chooseNode('${o.next}','${mode}')">${o.text}</button>`;
     });
     app.innerHTML = `
-      <div class="vn-screen">
-        ${bgHtml}<div class="vn-bg-tint"></div>${leftHtml}${rightHtml}
+      <div class="vn-screen${bgClass}">
+        ${bgHtml}<div class="vn-bg-tint"></div>
         <div class="vn-topbar">
           <div class="vn-top-left">
             <button class="vn-back" onclick="playSound('click');renderChapterOneDays('${st.identity}')">← 返回天数</button>
@@ -965,12 +1431,14 @@ function renderStoryNode(fromHistory = false) {
     `;
     startTypewriter(node.prompt);
   } else if (node.type === "end") {
+    st.charLeft = "";
+    st.charRight = "";
     const currentDayNum = DAY_LIST.findIndex(d => d.id === st.dayId) + 1;
     const nextDayNum = currentDayNum + 1;
     const hasNext = nextDayNum <= DAY_LIST.length;
     app.innerHTML = `
-      <div class="vn-screen">
-        ${bgHtml}<div class="vn-bg-tint"></div>${leftHtml}${rightHtml}
+      <div class="vn-screen${bgClass}">
+        ${bgHtml}<div class="vn-bg-tint"></div>
         <div class="vn-topbar">
           <div class="vn-top-left">
             <button class="vn-back" onclick="playSound('click');renderChapterOneDays('${st.identity}')">← 返回天数</button>
@@ -993,12 +1461,440 @@ function renderStoryNode(fromHistory = false) {
   }
 }
 
-function handleDialogClick() {
-  if (isTyping) {
-    finishTypingNow();
+/* ================= 诡异黑屏梦境（带音频） ================= */
+function renderNightmare(node) {
+  clearTyping(); clearMiniGame(); clearNightmare();
+  nightmareRunning = true;
+
+  app.innerHTML = `
+    <div class="nightmare-screen">
+      <div class="nightmare-text" id="nmText"></div>
+      <div class="nightmare-tip" id="nmTip">梦魇正在吞噬……</div>
+    </div>
+  `;
+
+  // 进入该段，音频响起
+  startNightmareAudio();
+
+  const chars = Array.from(node.text || "");
+  const el = document.getElementById("nmText");
+  let idx = 0;
+
+  const typeTimer = setInterval(() => {
+    if (!el) { clearNightmare(); return; }
+    idx++;
+    el.textContent = chars.slice(0, idx).join("");
+    if (idx >= chars.length) clearInterval(typeTimer);
+  }, 28);
+  nightmareTimers.push(typeTimer);
+
+  const lockTimer = setTimeout(() => {
+    if (!nightmareRunning) return;
+    const tip = document.getElementById("nmTip");
+    if (tip) {
+      tip.innerHTML = `<button class="nightmare-btn" onclick="finishNightmare('${node.next}')">惊醒</button>`;
+    }
+  }, 5000);
+  nightmareTimers.push(lockTimer);
+}
+
+function finishNightmare(nextNodeId) {
+  if (!nightmareRunning) return;
+  clearNightmare(); // 这里会断开音频
+  playSound("unlock");
+  if (!storyState) return;
+  storyState.nodeId = nextNodeId;
+  renderStoryNode();
+}
+
+/* ================= 小游戏入口 ================= */
+function renderMiniGameNode(node, st, identityName, dayTitle, canBack) {
+  app.innerHTML = `
+    <div class="mg-screen">
+      <div class="mg-topbar">
+        <div class="vn-top-left">
+          <button class="vn-back" onclick="clearMiniGame();playSound('click');renderChapterOneDays('${st.identity}')">← 返回天数</button>
+          <button class="vn-back" onclick="clearMiniGame();goPrevNode()" ${canBack ? "" : "disabled"}>↩ 上一句</button>
+        </div>
+        <span class="vn-label">${identityName} · ${dayTitle}</span>
+      </div>
+      <div class="mg-stage" id="mgStage"></div>
+      <div class="mg-overlay" id="mgOverlay">
+        <div class="mg-title">${node.title || "小游戏"}</div>
+        <div class="mg-desc">${node.desc || ""}</div>
+        <button class="mg-btn" onclick="startMiniGame('${node.game}','${node.next}')">开始挑战</button>
+      </div>
+    </div>
+  `;
+}
+
+function finishMiniGame(nextNodeId) {
+  clearMiniGame();
+  if (!storyState) return;
+  playSound("unlock");
+  storyState.nodeId = nextNodeId;
+  renderStoryNode();
+}
+
+function startMiniGame(game, nextNodeId) {
+  playSound("choice");
+  const overlay = document.getElementById("mgOverlay");
+  if (overlay) overlay.remove();
+
+  if (game === "dream") {
+    startDreamGame(nextNodeId);
+  } else if (game === "run") {
+    startRunGame(nextNodeId);
   } else {
-    goNextNode();
+    finishMiniGame(nextNodeId);
   }
+}
+
+/* ================= 小游戏1：梦境破梦寻光 ================= */
+function startDreamGame(nextNodeId) {
+  clearMiniGame();
+  const stage = document.getElementById("mgStage");
+  if (!stage) return;
+
+  stage.classList.add("mg-dream");
+  stage.innerHTML = `
+    <div class="mg-dream-hud">
+      <span>晨光碎片：<b id="dreamScore">0</b> / 9</span>
+      <span>剩余时间：<b id="dreamTime">15</b> 秒</span>
+    </div>
+  `;
+
+  let score = 0;
+  let timeLeft = 15;
+  const need = 9;
+  const words = ["醒", "光", "梦", "诗", "醒", "光", "字", "晨", "醒"];
+
+  function spawnOrb() {
+    const nowStage = document.getElementById("mgStage");
+    if (!nowStage) return;
+    const orb = document.createElement("div");
+    orb.className = "dream-orb";
+    orb.textContent = words[Math.floor(Math.random() * words.length)];
+
+    const w = nowStage.clientWidth || 600;
+    const h = nowStage.clientHeight || 300;
+    const size = 58;
+    const x = 18 + Math.random() * Math.max(20, w - size - 36);
+    const y = 86 + Math.random() * Math.max(20, h - size - 140);
+    orb.style.left = x + "px";
+    orb.style.top = y + "px";
+
+    let alive = true;
+    orb.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      if (!alive) return;
+      alive = false;
+      score++;
+      playSound("advance");
+      orb.remove();
+      const sEl = document.getElementById("dreamScore");
+      if (sEl) sEl.textContent = String(score);
+      if (score >= need) winDream();
+    }, { passive: true });
+
+    nowStage.appendChild(orb);
+
+    const t = setTimeout(() => {
+      if (alive) { alive = false; orb.remove(); }
+    }, 1600);
+    mgTimers.push(t);
+  }
+
+  const spawnInterval = setInterval(spawnOrb, 420);
+  mgTimers.push(spawnInterval);
+
+  const tickInterval = setInterval(() => {
+    timeLeft--;
+    const tEl = document.getElementById("dreamTime");
+    if (tEl) tEl.textContent = String(Math.max(0, timeLeft));
+    if (timeLeft <= 0) {
+      clearMiniGame();
+      showDreamFail(nextNodeId);
+    }
+  }, 1000);
+  mgTimers.push(tickInterval);
+
+  for (let i = 0; i < 4; i++) {
+    const t = setTimeout(spawnOrb, i * 120);
+    mgTimers.push(t);
+  }
+
+  function winDream() {
+    clearMiniGame();
+    const st = document.getElementById("mgStage");
+    if (!st) return;
+    const win = document.createElement("div");
+    win.className = "mg-overlay";
+    win.innerHTML = `
+      <div class="mg-title">梦境通关！</div>
+      <div class="mg-desc">晨光碎片已集齐，你从语文课的睡梦中醒来。</div>
+      <button class="mg-btn" onclick="finishMiniGame('${nextNodeId}')">继续剧情</button>
+    `;
+    st.appendChild(win);
+  }
+
+  function showDreamFail(nextId) {
+    const st = document.getElementById("mgStage");
+    if (!st) return;
+    st.innerHTML = `
+      <div class="mg-overlay">
+        <div class="mg-title">梦还没醒……</div>
+        <div class="mg-desc">再试一次吧。</div>
+        <button class="mg-btn" onclick="startDreamGame('${nextId}')">重新挑战</button>
+      </div>
+    `;
+  }
+}
+
+/* ================= 小游戏2：餐厅跑酷 ================= */
+function startRunGame(nextNodeId) {
+  clearMiniGame();
+  const stage = document.getElementById("mgStage");
+  if (!stage) return;
+
+  stage.classList.add("mg-run");
+  stage.innerHTML = `
+    <canvas id="runCanvas"></canvas>
+    <div class="mg-run-hud">
+      <div class="mg-run-progress"><div class="mg-run-bar" id="runBar"></div></div>
+      <div class="mg-run-pct" id="runPct">0%</div>
+    </div>
+    <div class="mg-overtake-info" id="overtakeInfo">已超越：0 人</div>
+    <button class="mg-jump-btn" id="jumpBtn">冲</button>
+  `;
+
+  const canvas = document.getElementById("runCanvas");
+  const ctx = canvas.getContext("2d");
+
+  function resize() {
+    const rect = stage.getBoundingClientRect();
+    canvas.width = rect.width || 640;
+    canvas.height = rect.height || 360;
+  }
+  resize();
+
+  let running = true;
+  let progress = 0;
+  let baseSpeed = 0.22;
+  let boost = 0;
+  let boostTimer = 0;
+  let lastTime = performance.now();
+  let overtakenCount = 0;
+  let slowRunners = [];
+  let spawnTimer = 0;
+
+  const groundY = () => canvas.height - 62;
+  const playerX = () => Math.max(80, canvas.width * 0.2);
+
+  function doBoost() {
+    if (!running) return;
+    boost = 1;
+    boostTimer = 14;
+    playSound("advance");
+  }
+
+  function onPointer(e) {
+    if (e.target && e.target.id === "jumpBtn") return;
+    doBoost();
+  }
+
+  stage.addEventListener("pointerdown", onPointer);
+  const jumpBtn = document.getElementById("jumpBtn");
+  if (jumpBtn) {
+    jumpBtn.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      doBoost();
+    }, { passive: true });
+  }
+
+  mgCleanup = () => {
+    stage.removeEventListener("pointerdown", onPointer);
+  };
+
+  function spawnSlowRunner() {
+    const colors = ["#7aa6d6", "#e6a15c", "#9c7bd6", "#6fb98f", "#d97c8c"];
+    slowRunners.push({
+      x: canvas.width + 30 + Math.random() * 80,
+      speed: 0.8 + Math.random() * 1.2,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      phase: Math.random() * Math.PI * 2,
+      passed: false
+    });
+  }
+
+  function loop(now) {
+    if (!running) return;
+    const dt = Math.min(32, now - lastTime) / 16.67;
+    lastTime = now;
+
+    if (boostTimer > 0) {
+      boostTimer -= dt;
+      boost = Math.max(0, boostTimer / 14);
+    } else {
+      boost = 0;
+    }
+
+    const currentSpeed = (baseSpeed + boost * 0.65) * (1 + progress * 0.002);
+    progress += currentSpeed * dt;
+
+    if (progress >= 100) {
+      progress = 100;
+      running = false;
+      const bar = document.getElementById("runBar");
+      const pct = document.getElementById("runPct");
+      if (bar) bar.style.width = "100%";
+      if (pct) pct.textContent = "100%";
+      showRunWin();
+      return;
+    }
+
+    const bar = document.getElementById("runBar");
+    const pct = document.getElementById("runPct");
+    if (bar) bar.style.width = progress.toFixed(1) + "%";
+    if (pct) pct.textContent = Math.floor(progress) + "%";
+
+    spawnTimer -= dt;
+    if (spawnTimer <= 0) {
+      spawnSlowRunner();
+      spawnTimer = 26 + Math.random() * 26;
+    }
+
+    slowRunners.forEach(r => {
+      r.x -= (currentSpeed * 10 + r.speed * 0.4) * dt;
+    });
+
+    const px = playerX();
+    slowRunners.forEach(r => {
+      if (!r.passed && r.x < px) {
+        r.passed = true;
+        overtakenCount++;
+        const info = document.getElementById("overtakeInfo");
+        if (info) info.textContent = `已超越：${overtakenCount} 人`;
+      }
+    });
+
+    slowRunners = slowRunners.filter(r => r.x > -60);
+
+    drawScene();
+    mgRaf = requestAnimationFrame(loop);
+  }
+
+  function drawRunner(x, y, color, bob, isPlayer) {
+    ctx.save();
+    ctx.fillStyle = "rgba(0,0,0,0.18)";
+    ctx.beginPath();
+    ctx.ellipse(x, y + 5, 20, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const cy = y - 32 - bob;
+
+    ctx.fillStyle = isPlayer ? "#f7c93b" : color;
+    ctx.beginPath();
+    ctx.arc(x, cy, 18, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = isPlayer ? "#dce7e0" : "rgba(255,255,255,0.75)";
+    ctx.fillRect(x - 16, cy + 12, 32, 22);
+    if (isPlayer) {
+      ctx.fillStyle = "#2e7d5b";
+      ctx.fillRect(x - 16, cy + 16, 8, 18);
+      ctx.fillRect(x + 8, cy + 16, 8, 18);
+    }
+
+    ctx.fillStyle = "#222";
+    ctx.beginPath();
+    ctx.arc(x - 6, cy - 3, 2.6, 0, Math.PI * 2);
+    ctx.arc(x + 6, cy - 3, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = isPlayer ? "#c79b1f" : "#4b3a2a";
+    ctx.lineWidth = 5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(x - 8, y - 2);
+    ctx.lineTo(x - 12, y + 8);
+    ctx.moveTo(x + 8, y - 2);
+    ctx.lineTo(x + 12, y + 8);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawScene() {
+    const w = canvas.width;
+    const h = canvas.height;
+    const gy = groundY();
+
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, "#9fd0ea");
+    bg.addColorStop(0.44, "#e8f4fb");
+    bg.addColorStop(0.46, "#d3bea0");
+    bg.addColorStop(1, "#a58b6d");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    ctx.fillRect(w - 210, gy - 150, 150, 44);
+    ctx.fillStyle = "#7a3b22";
+    ctx.font = "bold 18px sans-serif";
+    ctx.fillText("食堂 →", w - 192, gy - 121);
+
+    ctx.fillStyle = "#9d8468";
+    ctx.fillRect(0, gy, w, h - gy);
+    ctx.fillStyle = "rgba(255,255,255,0.35)";
+    ctx.fillRect(0, gy, w, 4);
+
+    ctx.strokeStyle = "rgba(255,255,255,0.55)";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([24, 20]);
+    const dashOffset = -((performance.now() * 0.12) % 44);
+    ctx.beginPath();
+    ctx.moveTo(dashOffset, gy + 30);
+    ctx.lineTo(w, gy + 30);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    slowRunners.forEach(r => {
+      const bob = Math.sin(performance.now() * 0.008 + r.phase) * 2;
+      drawRunner(r.x, gy - 4, r.color, bob, false);
+    });
+
+    const px = playerX();
+    const pBob = Math.sin(performance.now() * 0.018) * (boost > 0.1 ? 4 : 2);
+    drawRunner(px, gy - 4, "#f7c93b", pBob, true);
+
+    if (boost > 0.1) {
+      ctx.fillStyle = "rgba(255, 90, 60, 0.9)";
+      ctx.font = "bold 20px sans-serif";
+      ctx.fillText("冲刺！", px - 26, gy - 96);
+    }
+  }
+
+  function showRunWin() {
+    clearMiniGame();
+    const st = document.getElementById("mgStage");
+    if (!st) return;
+    const win = document.createElement("div");
+    win.className = "mg-overlay";
+    win.innerHTML = `
+      <div class="mg-title">成功到达食堂！</div>
+      <div class="mg-desc">你一路超过了 ${overtakenCount} 个慢吞吞的同学，冲进了餐厅。</div>
+      <button class="mg-btn" onclick="finishMiniGame('${nextNodeId}')">继续剧情</button>
+    `;
+    st.appendChild(win);
+  }
+
+  mgRaf = requestAnimationFrame(loop);
+}
+
+/* ================= 对话操作 ================= */
+function handleDialogClick() {
+  if (isTyping) finishTypingNow();
+  else goNextNode();
 }
 
 function goNextNode() {
@@ -1017,9 +1913,10 @@ function goNextNode() {
 }
 
 function goPrevNode() {
+  clearMiniGame(); clearNightmare();
   const st = storyState; if (!st) return;
   if (!Array.isArray(st.history) || st.history.length <= 1) return;
-  st.history.pop(); // 去掉当前
+  st.history.pop();
   const prev = st.history[st.history.length - 1];
   if (!prev) return;
   st.nodeId = prev.nodeId;
@@ -1044,26 +1941,31 @@ function finishDay(identity, nextDayNum) {
   renderChapterOneDays(identity);
 }
 
+/* ================= 其他页面 ================= */
 function renderNotice() {
+  clearMiniGame(); clearNightmare();
   let paras = ""; NOTICE_TEXT.forEach(p => { paras += `<p>${p}</p>`; });
   app.innerHTML = `<div class="page"><div class="top-row"><button class="back-btn" onclick="playSound('click');renderHome()">← 返回主界面</button></div><div class="page-title">公告栏</div><div class="about-card">${paras}</div></div>`;
 }
 
 function renderHidden() {
+  clearMiniGame(); clearNightmare();
   app.innerHTML = `<div class="page"><div class="top-row"><button class="back-btn" onclick="playSound('click');renderHome()">← 返回主界面</button></div><div class="page-title">隐藏剧情</div><div class="hint">隐藏剧情筹备中，敬请期待</div></div>`;
 }
 
 function renderAbout() {
+  clearMiniGame(); clearNightmare();
   const a = ABOUT_TEXT; let paras = ""; a.paragraphs.forEach(p => { paras += `<p>${p}</p>`; });
   app.innerHTML = `<div class="page"><div class="top-row"><button class="back-btn" onclick="playSound('click');renderHome()">← 返回主界面</button></div><div class="page-title">关于</div><div class="about-card"><div class="about-red">${a.topNotice}</div>${paras}<p>联系QQ：<span class="about-qq">${a.qq}</span></p><div class="about-author">作者：${a.author}</div></div></div>`;
 }
 
 function renderSettings() {
+  clearMiniGame(); clearNightmare();
   app.innerHTML = `<div class="page"><div class="top-row"><button class="back-btn" onclick="playSound('click');renderHome()">← 返回主界面</button></div><div class="page-title">设置</div><div class="settings-empty">这里啥也没有</div></div>`;
 }
 
 function exitGame() {
-  clearTyping();
+  clearTyping(); clearMiniGame(); clearNightmare();
   storyState = null; saveProgress();
   app.innerHTML = `<div class="thanks-screen"><h1>感谢您的游玩</h1></div>`;
 }
