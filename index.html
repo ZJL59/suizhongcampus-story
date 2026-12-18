@@ -23,7 +23,7 @@ html, body {
     transform: translate(-50%, -50%) rotate(90deg);
   }
 }
-#introLayer, #pageLayer, #vnLayer, #mgLayer, #nmLayer {
+#introLayer, #loadLayer, #pageLayer, #vnLayer, #mgLayer, #nmLayer {
   position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden;
 }
 
@@ -68,6 +68,89 @@ html, body {
 }
 @keyframes curtainFade { from { opacity: 0; } to { opacity: 1; } }
 
+/* ===== 资源包加载界面 ===== */
+.load-screen {
+  position: relative; width: 100%; height: 100%;
+  background:
+    radial-gradient(circle at 50% 12%, rgba(88, 150, 230, 0.35), transparent 55%),
+    linear-gradient(165deg, #1a2a3f 0%, #101a29 55%, #080d14 100%);
+  color: #eaf2ff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 12px 26px;
+  text-align: center;
+}
+.load-title {
+  font-size: clamp(20px, 4.6vh, 32px); font-weight: 900;
+  color: #ffe8f0; letter-spacing: 2px;
+  text-shadow: -2px -2px 0 #7a2d4b, 2px -2px 0 #7a2d4b, -2px 2px 0 #7a2d4b, 2px 2px 0 #7a2d4b;
+}
+.load-sub {
+  font-size: clamp(12px, 2vh, 15px); color: #a8c0dd;
+  margin: 4px 0 10px; letter-spacing: 1px;
+}
+.load-bar-wrap {
+  width: min(80%, 520px); height: 10px;
+  background: rgba(255,255,255,0.12);
+  border-radius: 10px; overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.load-bar {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, #58a6ff, #ffd166);
+  transition: width 0.2s ease;
+}
+.load-pct { font-size: 12px; color: #cfe2ff; margin-top: 4px; font-weight: 800; }
+
+.load-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 7px; width: min(92%, 720px); margin: 9px 0;
+}
+.load-item {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 10px; padding: 5px 4px;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.load-thumb {
+  width: 42px; height: 42px; border-radius: 7px;
+  background: rgba(0,0,0,0.4);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; font-size: 18px; color: #9fb8d6;
+}
+.load-thumb img { width: 100%; height: 100%; object-fit: contain; }
+.load-item[data-asset="bg"] .load-thumb img,
+.load-item[data-asset="classBg"] .load-thumb img,
+.load-item[data-asset="canteenBg"] .load-thumb img { object-fit: cover; }
+.load-name { font-size: 10px; color: #cbd8ea; font-weight: 700; }
+.load-state { font-size: 10px; font-weight: 800; color: #8fa8c4; }
+.load-item.ok .load-state { color: #7ee787; }
+.load-item.fail .load-state { color: #ff7b72; }
+.load-item.loading .load-state { color: #ffd166; }
+
+.load-footer {
+  min-height: 48px; display: flex; flex-direction: column;
+  align-items: center; gap: 5px; font-size: 12px;
+  color: #b7c9df; text-align: center; width: 92%;
+}
+.load-warn {
+  color: #ffb4b4; font-weight: 800; max-width: 92%;
+  font-size: 12px; line-height: 1.4;
+}
+.load-ok { color: #7ee787; font-weight: 800; }
+.load-optional { color: #ffd166; font-weight: 700; font-size: 11px; }
+.load-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.load-btn {
+  padding: 8px 16px; border-radius: 10px; border: 2px solid #fff;
+  background: linear-gradient(180deg, #ffd0de, #ff9fbd);
+  color: #7a2445; font-weight: 900; font-size: 13px;
+  cursor: pointer; box-shadow: 0 3px 0 #b9567a;
+}
+.load-btn.ghost {
+  background: rgba(255,255,255,0.12); color: #fff;
+  border-color: rgba(255,255,255,0.35); box-shadow: none;
+}
+.load-btn:active { transform: scale(0.96); }
+
 /* ===== 主界面 ===== */
 .home-screen {
   position: relative; width: 100%; height: 100%;
@@ -95,7 +178,6 @@ html, body {
 }
 .top-pill.blue { background: #58a6ff; color: #fff; }
 .top-pill.yellow { background: #ffd166; color: #6b4a00; }
-
 .hero-area { margin: 2px 0 0; z-index: 2; max-width: 64%; text-align: left; }
 .hero-badge {
   display: inline-block; background: #fff; color: #9b3b5d;
@@ -277,15 +359,12 @@ html, body {
   font-size: 11px; color: rgba(255, 230, 180, 0.75);
   animation: blink 1.4s infinite;
 }
-.vn-choice-list {
-  display: none; flex-direction: column; gap: 7px; margin-top: 8px;
-}
+.vn-choice-list { display: none; flex-direction: column; gap: 7px; margin-top: 8px; }
 .vn-choice {
   width: 100%; padding: 8px 14px; border-radius: 8px;
   border: 1px solid rgba(255, 220, 150, 0.45);
   background: rgba(18, 24, 32, 0.78); color: #f6f0e2;
-  font-size: 14px; font-weight: 700; text-align: center;
-  cursor: pointer;
+  font-size: 14px; font-weight: 700; text-align: center; cursor: pointer;
 }
 .vn-choice:active { background: rgba(45, 60, 76, 0.9); }
 .vn-end-actions {
@@ -441,10 +520,10 @@ html, body {
 <body>
 
 <div id="app">
-  <div id="introLayer"></div>
+  <div id="introLayer" style="display:none"></div>
+  <div id="loadLayer" style="display:none"></div>
   <div id="pageLayer" style="display:none"></div>
 
-  <!-- 固定视觉小说层：图片只加载一次 -->
   <div id="vnLayer" class="vn-screen" style="display:none">
     <img id="vnBg" class="vn-bg-img" decoding="async" alt="">
     <div class="vn-bg-tint"></div>
@@ -468,7 +547,7 @@ html, body {
     </div>
   </div>
 
-  <div id="mgLayer" class="mg-screen" style="display:none"></div>
+  <div id="mgLayer" style="display:none"></div>
 
   <div id="nmLayer" class="nightmare-screen" style="display:none">
     <div class="nightmare-text" id="nmText"></div>
@@ -476,7 +555,7 @@ html, body {
   </div>
 </div>
 
-<audio id="nmAudio" src="nightmare.mp3" loop playsinline preload="auto"></audio>
+<audio id="nmAudio" loop playsinline preload="auto"></audio>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -484,13 +563,15 @@ html, body {
 const GAME_TITLE = "睢中的那些天";
 const GAME_BADGE = "高三校园互动日常";
 const GAME_SUBTITLE = "记录睢中校园的每一天";
-const BG_IMAGE = "bg.jpg";
+
+const CLASS_BG = "classroom.jpg";
+const CANTEEN_BG = "canteen.jpg";
 
 const CHAR = {
   main: "zhujue.png",
-  tongzhuo: "tongzhuo.png",
   jige: "jige.png",
-  ayi: "ayi.png"
+  ayi: "ayi.png",
+  tongzhuo: "tongzhuo.png"
 };
 
 const SPEAKER_AVATARS = {
@@ -502,9 +583,6 @@ const SPEAKER_AVATARS = {
   "同桌": { side: "right", img: CHAR.tongzhuo },
   "打饭阿姨": { side: "right", img: CHAR.ayi }
 };
-
-const CLASS_BG = "classroom.jpg";
-const CANTEEN_BG = "canteen.jpg";
 
 const NIGHTMARE_TEXT =
   "我乌了耶嘿哈撒给😡我是废废已废废😞库奇马奇一给给🐴马奇一给给🐎这冷蹦一楞蹦😨冷蹦妈咪贝贝哄🤬冷蹦冷蹦一冷蹦🥶我这窝囊的前半生😭我乌了耶嘿哈撒给😡我是废废已废废😩库奇马奇一给给🐴马奇一给给🐎急急那如律令😱妈咪贝贝哄🤬这冷蹦一楞蹦🤪冷蹦嘣出了一个坑🕳️这冷蹦一楞蹦🥴冷蹦妈咪贝贝哄🥵";
@@ -537,8 +615,9 @@ const IDENTITIES = {
   board: { id: "board", name: "苦逼的住宿生" }
 };
 
-/* ================= DOM 引用 ================= */
+/* ================= DOM ================= */
 const introLayer = document.getElementById("introLayer");
+const loadLayer = document.getElementById("loadLayer");
 const pageLayer = document.getElementById("pageLayer");
 const vnLayer = document.getElementById("vnLayer");
 const mgLayer = document.getElementById("mgLayer");
@@ -561,69 +640,68 @@ const nmText = document.getElementById("nmText");
 const nmTip = document.getElementById("nmTip");
 const nmAudio = document.getElementById("nmAudio");
 
-/* ===== 预加载图片（后台缓存，不阻塞） ===== */
-function preloadImages() {
-  [BG_IMAGE, CLASS_BG, CANTEEN_BG, CHAR.main, CHAR.tongzhuo, CHAR.jige, CHAR.ayi].forEach(src => {
-    if (!src) return;
-    const img = new Image();
-    img.src = src;
-  });
-}
+/* ================= 资源包配置与加载 ================= */
+const ASSET_VERSION = "?v=13";
 
-/* ===== 图片显示控制（持久节点，不反复创建） ===== */
-let vnBgCurrent = "";
-let vnBgBroken = false;
+const ASSETS_CONFIG = [
+  {
+    key: "bg", label: "主界面背景", type: "image", blocking: true,
+    candidates: ["bg.jpg", "bg.jpeg", "bg.png", "bg.webp"]
+  },
+  {
+    key: "classBg", label: "教室背景", type: "image", blocking: false,
+    candidates: ["classroom.jpg", "classroom.jpeg", "classroom.png", "classroom.webp"]
+  },
+  {
+    key: "canteenBg", label: "餐厅背景", type: "image", blocking: false,
+    candidates: ["canteen.jpg", "canteen.jpeg", "canteen.png", "canteen.webp"]
+  },
+  {
+    key: "main", label: "主角立绘", type: "image", blocking: true,
+    candidates: ["zhujue.png", "zhujue.jpg", "zhujue.jpeg", "zhujue.webp"]
+  },
+  {
+    key: "jige", label: "鸡哥立绘", type: "image", blocking: true,
+    candidates: ["jige.png", "jige.jpg", "jige.jpeg", "jige.webp"]
+  },
+  {
+    key: "ayi", label: "打饭阿姨", type: "image", blocking: false,
+    candidates: ["ayi.png", "ayi.jpg", "ayi.jpeg", "ayi.webp"]
+  },
+  {
+    key: "audio", label: "午休音频", type: "audio", blocking: false,
+    candidates: ["nightmare.mp3", "nightmare.m4a", "nightmare.ogg", "nightmare.wav"]
+  }
+];
 
-vnBg.onerror = () => {
-  vnBgBroken = true;
-  vnBg.style.display = "none";
+const RES = {
+  bg: "", classBg: "", canteenBg: "",
+  main: "", jige: "", ayi: "", audio: ""
 };
-vnLeft.onerror = () => { vnLeft.style.display = "none"; };
-vnRight.onerror = () => { vnRight.style.display = "none"; };
 
-function setVnBg(src) {
-  if (!src) {
-    vnBg.style.display = "none";
-    vnBgCurrent = "";
-    vnBgBroken = false;
-    return;
-  }
-  if (vnBgCurrent !== src) {
-    vnBgBroken = false;
-    vnBgCurrent = src;
-    vnBg.src = src;
-  }
-  vnBg.style.display = vnBgBroken ? "none" : "block";
-}
-
-function setVnChar(el, src) {
-  if (!src) {
-    el.style.display = "none";
-    return;
-  }
-  if (el.getAttribute("src") !== src) {
-    el.setAttribute("src", src);
-  }
-  el.style.display = "block";
-}
+let loadRunId = 0;
+let loadAutoTimer = null;
+let enteredHome = false;
 
 function hideAllLayers() {
-  introLayer.style.display = "none";
-  pageLayer.style.display = "none";
-  vnLayer.style.display = "none";
-  mgLayer.style.display = "none";
-  nmLayer.style.display = "none";
-}
-
-function showPageLayer(html) {
-  hideAllLayers();
-  pageLayer.style.display = "block";
-  pageLayer.innerHTML = html;
+  [introLayer, loadLayer, pageLayer, vnLayer, mgLayer, nmLayer].forEach(el => {
+    if (el) el.style.display = "none";
+  });
 }
 function showIntroLayer(html) {
   hideAllLayers();
   introLayer.style.display = "block";
   introLayer.innerHTML = html;
+}
+function showLoadLayer(html) {
+  hideAllLayers();
+  loadLayer.style.display = "block";
+  loadLayer.innerHTML = html;
+}
+function showPageLayer(html) {
+  hideAllLayers();
+  pageLayer.style.display = "block";
+  pageLayer.innerHTML = html;
 }
 function showVnLayer() {
   hideAllLayers();
@@ -635,242 +713,273 @@ function showMgLayer() {
 }
 function showNmLayer() {
   hideAllLayers();
-  nmLayer.style.display = "block";
+  nmLayer.style.display = "flex";
 }
 
-/* ===== 午休音频：只播放 nightmare.mp3，不再用杂音兜底 ===== */
-function preloadNightmareAudio() {
-  try {
-    nmAudio.load();
-  } catch(e) {}
+function loadImageCandidate(candidates) {
+  return new Promise(resolve => {
+    let idx = 0;
+    function attempt() {
+      if (idx >= candidates.length) return resolve(null);
+      const url = candidates[idx++] + ASSET_VERSION;
+      const img = new Image();
+      img.onload = () => {
+        if (img.decode) {
+          img.decode().catch(() => {}).finally(() => resolve(url));
+        } else {
+          resolve(url);
+        }
+      };
+      img.onerror = () => attempt();
+      img.src = url;
+    }
+    attempt();
+  });
 }
 
-function startNightmareAudio() {
-  try {
-    nmAudio.pause();
-    nmAudio.currentTime = 0;
-    nmAudio.volume = 0.9;
-    const p = nmAudio.play();
-    if (p && p.catch) p.catch(() => {});
-  } catch(e) {}
+function loadAudioCandidate(candidates) {
+  return new Promise(resolve => {
+    let idx = 0;
+    function attempt() {
+      if (idx >= candidates.length) return resolve(null);
+      const url = candidates[idx++];
+      const a = new Audio();
+      let settled = false;
+      let timer = null;
+
+      function done(result) {
+        if (settled) return;
+        settled = true;
+        if (timer) clearTimeout(timer);
+        a.oncanplaythrough = null;
+        a.onloadeddata = null;
+        a.onerror = null;
+        resolve(result);
+      }
+
+      timer = setTimeout(() => done(url), 3000);
+      a.preload = "auto";
+      a.oncanplaythrough = () => done(url);
+      a.onloadeddata = () => done(url);
+      a.onerror = () => {
+        if (settled) return;
+        settled = true;
+        if (timer) clearTimeout(timer);
+        a.oncanplaythrough = null;
+        a.onloadeddata = null;
+        a.onerror = null;
+        attempt();
+      };
+      a.src = url;
+      a.load();
+    }
+    attempt();
+  });
 }
 
-function stopNightmareAudio() {
-  try {
-    nmAudio.pause();
-    nmAudio.currentTime = 0;
-  } catch(e) {}
+function renderLoadingScreen() {
+  showLoadLayer(`
+    <div class="load-screen">
+      <div class="load-title">${GAME_TITLE}</div>
+      <div class="load-sub">正在检查并更新资源包，请稍候...</div>
+      <div class="load-bar-wrap"><div class="load-bar" id="loadBar"></div></div>
+      <div class="load-pct" id="loadPct">0%</div>
+      <div class="load-grid" id="loadGrid"></div>
+      <div class="load-footer" id="loadFooter">
+        <div>下载完成后将自动进入开始界面</div>
+      </div>
+    </div>
+  `);
+
+  const grid = document.getElementById("loadGrid");
+  grid.innerHTML = ASSETS_CONFIG.map(cfg => `
+    <div class="load-item" data-asset="${cfg.key}">
+      <div class="load-thumb">${cfg.type === "audio" ? "🎵" : "…"}</div>
+      <div class="load-name">${cfg.label}</div>
+      <div class="load-state">等待</div>
+    </div>
+  `).join("");
 }
 
-/* ===== 共用剧情 ===== */
-const SHARED_MORNING_READING = {
-  mr_1: {
-    type: "line",
-    speaker: "旁白",
-    text: "开始上早读，同学们都在激情地背书，你也在背着英语单词。",
-    bg: CLASS_BG,
-    next: "mr_2"
-  },
-  mr_2: {
-    type: "line",
-    speaker: "旁白",
-    text: "但是你听到同桌在那里唱歌，仔细一听，原来是《演员》。",
-    next: "mr_3"
-  },
-  mr_3: {
-    type: "line",
-    speaker: "旁白",
-    text: "但你同桌唱得并不好，可以说是“呕哑嘲哳难为听”。",
-    next: "mr_4"
-  },
-  mr_4: {
-    type: "line",
-    speaker: "旁白",
-    text: "早读就在你同桌的噪音中过去了……",
-    next: "jg_1"
-  },
-  jg_1: {
-    type: "line",
-    speaker: "旁白",
-    text: "早读过后，你接了杯水回到座位。刚坐下，你就注意到你的朋友“鸡哥”在座位上局促不安。",
-    next: "jg_2"
-  },
-  jg_2: {
-    type: "line",
-    speaker: "你",
-    text: "你怎么了，鸡哥？",
-    next: "jg_3"
-  },
-  jg_3: {
-    type: "line",
-    speaker: "鸡哥",
-    text: "我起得晚，没买早餐，你明天能给我买 10 个鸡蛋吗？",
-    next: "jg_4"
-  },
-  jg_4: {
-    type: "line",
-    speaker: "系统提示",
-    text: "你接受了朋友鸡哥的请求：给他买 10 个鸡蛋。",
-    next: "jg_5"
-  },
-  jg_5: {
-    type: "line",
-    speaker: "旁白",
-    text: "你表示很疑惑，虽然不知道他为什么早餐要吃 10 个鸡蛋，但你还是接下了这个请求。",
-    next: "bell_1"
-  },
-  bell_1: {
-    type: "line",
-    speaker: "旁白",
-    text: "在你与鸡哥交谈的过程中，上课铃声也随之打响。",
-    next: "bell_2"
-  },
-  bell_2: {
-    type: "line",
-    speaker: "旁白",
-    text: "你开始上课，第一节是语文课。你听着语文老师的讲课，不知不觉陷入了沉睡中……",
-    next: "mg_dream"
-  },
-  mg_dream: {
-    type: "minigame",
-    game: "dream",
-    title: "梦境副本 · 破梦寻光",
-    desc: "在语文课的梦境里，点击发光的“晨光碎片”9 次，就能把自己叫醒。限时 15 秒。",
-    next: "lunch_wake_1"
-  },
-  lunch_wake_1: {
-    type: "line",
-    speaker: "旁白",
-    text: "你猛地醒来，发现一上午已经过去了。",
-    next: "lunch_wake_2"
-  },
-  lunch_wake_2: {
-    type: "line",
-    speaker: "旁白",
-    text: "到了午饭时间，你起身去吃饭。",
-    next: "mg_run"
-  },
-  mg_run: {
-    type: "minigame",
-    game: "run",
-    title: "干饭冲刺 · 超越慢跑大军",
-    desc: "点击屏幕或右下角“冲”加速，超过前面一群慢吞吞的同学，冲到餐厅！",
-    next: "ct_1"
-  },
-  ct_1: {
-    type: "line",
-    speaker: "旁白",
-    bg: CANTEEN_BG,
-    text: "到达食堂，你冲进了餐厅，发现比你快的人有很多。于是你就随便找了一家窗口。",
-    next: "ct_2"
-  },
-  ct_2: {
-    type: "line",
-    speaker: "你",
-    text: "来碗米饭，加个鸡腿和那个菜。",
-    next: "ct_3"
-  },
-  ct_3: {
-    type: "line",
-    speaker: "打饭阿姨",
-    text: "小，刷卡。鸡腿还有这个是吧？我给你多打点。",
-    next: "ct_4"
-  },
-  ct_4: {
-    type: "line",
-    speaker: "你",
-    text: "谢谢姨。",
-    next: "ct_5"
-  },
-  ct_5: {
-    type: "line",
-    speaker: "打饭阿姨",
-    text: "不客气。",
-    next: "ct_6"
-  },
-  ct_6: {
-    type: "line",
-    speaker: "旁白",
-    text: "你端着碗，找到一个空位置坐下。",
-    next: "ct_7"
-  },
-  ct_7: {
-    type: "line",
-    speaker: "你（心想）",
-    text: "学校的饭真实惠啊，6 块钱就有一大碗米饭，还有鸡腿。",
-    next: "ct_8"
-  },
-  ct_8: {
-    type: "line",
-    speaker: "旁白",
-    text: "你心满意足地开始享用午饭。",
-    next: "ct_9"
-  },
-  ct_9: {
-    type: "line",
-    speaker: "旁白",
-    text: "吃饭的时候，你忽然发现左前方鸡哥也在那里吃。你看到他米饭里放着一整碗鸡蛋，有些奇怪。",
-    next: "ct_10"
-  },
-  ct_10: {
-    type: "line",
-    speaker: "你（心想）",
-    text: "怎么吃米饭还吃那么多鸡蛋？真是个奇怪的人……哦不对，是鸡。",
-    next: "ct_11"
-  },
-  ct_11: {
-    type: "line",
-    speaker: "旁白",
-    bg: CLASS_BG,
-    text: "吃完饭后，你便回到了教室。",
-    next: "lst_1"
-  },
-  lst_1: {
-    type: "line",
-    speaker: "旁白",
-    bg: CLASS_BG,
-    text: "回到教室后，你在班级里面听完英语听力。",
-    next: "lst_2"
-  },
-  lst_2: {
-    type: "line",
-    speaker: "旁白",
-    text: "听力结束后，就开始了你的午休。你渐渐进入梦乡……",
-    next: "nightmare_1"
-  },
-  nightmare_1: {
-    type: "nightmare",
-    text: NIGHTMARE_TEXT,
-    next: "nm_wake_1"
-  },
-  nm_wake_1: {
-    type: "line",
-    speaker: "旁白",
-    bg: CLASS_BG,
-    text: "你被惊醒了。",
-    next: "nm_wake_2"
-  },
-  nm_wake_2: {
-    type: "line",
-    speaker: "你（心想）",
-    text: "这啥阴，我 c 了，吓死我了。",
-    next: "nm_wake_3"
-  },
-  nm_wake_3: {
-    type: "line",
-    speaker: "你（心想）",
-    text: "这阴间玩意儿怎么在我的梦里……",
-    next: "nm_wake_4"
-  },
-  nm_wake_4: {
-    type: "line",
-    speaker: "旁白",
-    text: "你有些害怕，午睡了之后，你便学习了一整个下午……",
-    next: "end"
+function setLoadItemState(key, state, url) {
+  const el = document.querySelector(`.load-item[data-asset="${key}"]`);
+  if (!el) return;
+  el.classList.remove("ok", "fail", "loading");
+  if (state) el.classList.add(state);
+  const stateEl = el.querySelector(".load-state");
+  const thumbEl = el.querySelector(".load-thumb");
+  const cfg = ASSETS_CONFIG.find(c => c.key === key);
+
+  if (state === "loading") {
+    if (stateEl) stateEl.textContent = "加载中";
+  } else if (state === "ok") {
+    if (stateEl) stateEl.textContent = "已加载";
+    if (thumbEl && cfg) {
+      if (cfg.type === "image" && url) {
+        thumbEl.innerHTML = `<img src="${url}" alt="">`;
+      } else if (cfg.type === "audio") {
+        thumbEl.innerHTML = "🎵";
+      }
+    }
+  } else if (state === "fail") {
+    if (stateEl) stateEl.textContent = "未找到";
+    if (thumbEl) thumbEl.innerHTML = "✕";
   }
+}
+
+function updateLoadProgress(doneCount, total) {
+  const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+  const bar = document.getElementById("loadBar");
+  const pctEl = document.getElementById("loadPct");
+  if (bar) bar.style.width = pct + "%";
+  if (pctEl) pctEl.textContent = pct + "%";
+}
+
+function runAssetLoad() {
+  const runId = ++loadRunId;
+  enteredHome = false;
+  if (loadAutoTimer) { clearTimeout(loadAutoTimer); loadAutoTimer = null; }
+
+  const footer = document.getElementById("loadFooter");
+  if (footer) footer.innerHTML = "<div>正在检测资源文件...</div>";
+
+  const total = ASSETS_CONFIG.length;
+  let doneCount = 0;
+  const results = {};
+  updateLoadProgress(0, total);
+
+  ASSETS_CONFIG.forEach(cfg => {
+    setLoadItemState(cfg.key, "loading");
+    const task = cfg.type === "image"
+      ? loadImageCandidate(cfg.candidates)
+      : loadAudioCandidate(cfg.candidates);
+
+    task.then(url => {
+      if (runId !== loadRunId) return;
+      results[cfg.key] = url;
+      setLoadItemState(cfg.key, url ? "ok" : "fail", url);
+      doneCount++;
+      updateLoadProgress(doneCount, total);
+      if (doneCount >= total) onAllAssetsLoaded(results, runId);
+    });
+  });
+}
+
+function onAllAssetsLoaded(results, runId) {
+  if (runId !== loadRunId) return;
+
+  RES.bg = results.bg || "";
+  RES.classBg = results.classBg || "";
+  RES.canteenBg = results.canteenBg || "";
+  RES.main = results.main || "";
+  RES.jige = results.jige || "";
+  RES.ayi = results.ayi || "";
+  RES.audio = results.audio || "";
+
+  if (RES.audio) {
+    nmAudio.src = RES.audio;
+    try { nmAudio.load(); } catch(e) {}
+  } else {
+    nmAudio.removeAttribute("src");
+    try { nmAudio.load(); } catch(e) {}
+  }
+
+  const footer = document.getElementById("loadFooter");
+  if (!footer) return;
+
+  const blockingMissing = ASSETS_CONFIG
+    .filter(c => c.blocking && !results[c.key])
+    .map(c => `${c.label}(${c.candidates[0]})`);
+
+  const optionalMissing = ASSETS_CONFIG
+    .filter(c => !c.blocking && !results[c.key])
+    .map(c => `${c.label}(${c.candidates[0]})`);
+
+  if (blockingMissing.length === 0) {
+    let html = `<div class="load-ok">资源包加载完成，即将进入开始界面...</div>`;
+    if (optionalMissing.length > 0) {
+      html += `<div class="load-optional">可选资源未找到：${optionalMissing.join("、")}（使用默认效果）</div>`;
+    }
+    footer.innerHTML = html;
+    loadAutoTimer = setTimeout(() => {
+      if (enteredHome) return;
+      enteredHome = true;
+      renderHome();
+    }, 1100);
+  } else {
+    let html = `<div class="load-warn">核心资源未找到：${blockingMissing.join("、")}</div>`;
+    if (optionalMissing.length > 0) {
+      html += `<div class="load-optional">其他未找到：${optionalMissing.join("、")}</div>`;
+    }
+    html += `
+      <div class="load-actions">
+        <button class="load-btn ghost" onclick="runAssetLoad()">重新检测</button>
+        <button class="load-btn" onclick="skipLoadAndEnter()">忽略并进入</button>
+      </div>
+    `;
+    footer.innerHTML = html;
+  }
+}
+
+function skipLoadAndEnter() {
+  if (enteredHome) return;
+  enteredHome = true;
+  if (loadAutoTimer) { clearTimeout(loadAutoTimer); loadAutoTimer = null; }
+  playSound("click");
+  renderHome();
+}
+
+function resolveBgImg(bg) {
+  if (bg === CLASS_BG) return RES.classBg || "";
+  if (bg === CANTEEN_BG) return RES.canteenBg || "";
+  return bg || "";
+}
+
+function resolveCharImg(img) {
+  if (img === CHAR.main) return RES.main || "";
+  if (img === CHAR.jige) return RES.jige || "";
+  if (img === CHAR.ayi) return RES.ayi || "";
+  if (img === CHAR.tongzhuo) return "";
+  return img || "";
+}
+
+/* ================= 剧情数据 ================= */
+const SHARED_MORNING_READING = {
+  mr_1: { type: "line", speaker: "旁白", text: "开始上早读，同学们都在激情地背书，你也在背着英语单词。", bg: CLASS_BG, next: "mr_2" },
+  mr_2: { type: "line", speaker: "旁白", text: "但是你听到同桌在那里唱歌，仔细一听，原来是《演员》。", next: "mr_3" },
+  mr_3: { type: "line", speaker: "旁白", text: "但你同桌唱得并不好，可以说是“呕哑嘲哳难为听”。", next: "mr_4" },
+  mr_4: { type: "line", speaker: "旁白", text: "早读就在你同桌的噪音中过去了……", next: "jg_1" },
+  jg_1: { type: "line", speaker: "旁白", text: "早读过后，你接了杯水回到座位。刚坐下，你就注意到你的朋友“鸡哥”在座位上局促不安。", next: "jg_2" },
+  jg_2: { type: "line", speaker: "你", text: "你怎么了，鸡哥？", next: "jg_3" },
+  jg_3: { type: "line", speaker: "鸡哥", text: "我起得晚，没买早餐，你明天能给我买 10 个鸡蛋吗？", next: "jg_4" },
+  jg_4: { type: "line", speaker: "系统提示", text: "你接受了朋友鸡哥的请求：给他买 10 个鸡蛋。", next: "jg_5" },
+  jg_5: { type: "line", speaker: "旁白", text: "你表示很疑惑，虽然不知道他为什么早餐要吃 10 个鸡蛋，但你还是接下了这个请求。", next: "bell_1" },
+  bell_1: { type: "line", speaker: "旁白", text: "在你与鸡哥交谈的过程中，上课铃声也随之打响。", next: "bell_2" },
+  bell_2: { type: "line", speaker: "旁白", text: "你开始上课，第一节是语文课。你听着语文老师的讲课，不知不觉陷入了沉睡中……", next: "mg_dream" },
+  mg_dream: { type: "minigame", game: "dream", title: "梦境副本 · 破梦寻光", desc: "点击发光的“晨光碎片”9 次，就能把自己叫醒。限时 15 秒。", next: "lunch_wake_1" },
+  lunch_wake_1: { type: "line", speaker: "旁白", text: "你猛地醒来，发现一上午已经过去了。", next: "lunch_wake_2" },
+  lunch_wake_2: { type: "line", speaker: "旁白", text: "到了午饭时间，你起身去吃饭。", next: "mg_run" },
+  mg_run: { type: "minigame", game: "run", title: "干饭冲刺 · 超越慢跑大军", desc: "点击屏幕或右下角“冲”加速，超过前面一群慢吞吞的同学，冲到餐厅！", next: "ct_1" },
+  ct_1: { type: "line", speaker: "旁白", bg: CANTEEN_BG, text: "到达食堂，你冲进了餐厅，发现比你快的人有很多。于是你就随便找了一家窗口。", next: "ct_2" },
+  ct_2: { type: "line", speaker: "你", text: "来碗米饭，加个鸡腿和那个菜。", next: "ct_3" },
+  ct_3: { type: "line", speaker: "打饭阿姨", text: "小，刷卡。鸡腿还有这个是吧？我给你多打点。", next: "ct_4" },
+  ct_4: { type: "line", speaker: "你", text: "谢谢姨。", next: "ct_5" },
+  ct_5: { type: "line", speaker: "打饭阿姨", text: "不客气。", next: "ct_6" },
+  ct_6: { type: "line", speaker: "旁白", text: "你端着碗，找到一个空位置坐下。", next: "ct_7" },
+  ct_7: { type: "line", speaker: "你（心想）", text: "学校的饭真实惠啊，6 块钱就有一大碗米饭，还有鸡腿。", next: "ct_8" },
+  ct_8: { type: "line", speaker: "旁白", text: "你心满意足地开始享用午饭。", next: "ct_9" },
+  ct_9: { type: "line", speaker: "旁白", text: "吃饭的时候，你忽然发现左前方鸡哥也在那里吃。你看到他米饭里放着一整碗鸡蛋，有些奇怪。", next: "ct_10" },
+  ct_10: { type: "line", speaker: "你（心想）", text: "怎么吃米饭还吃那么多鸡蛋？真是个奇怪的人……哦不对，是鸡。", next: "ct_11" },
+  ct_11: { type: "line", speaker: "旁白", bg: CLASS_BG, text: "吃完饭后，你便回到了教室。", next: "lst_1" },
+  lst_1: { type: "line", speaker: "旁白", bg: CLASS_BG, text: "回到教室后，你在班级里面听完英语听力。", next: "lst_2" },
+  lst_2: { type: "line", speaker: "旁白", text: "听力结束后，就开始了你的午休。你渐渐进入梦乡……", next: "nightmare_1" },
+  nightmare_1: { type: "nightmare", text: NIGHTMARE_TEXT, next: "nm_wake_1" },
+  nm_wake_1: { type: "line", speaker: "旁白", bg: CLASS_BG, text: "你被惊醒了。", next: "nm_wake_2" },
+  nm_wake_2: { type: "line", speaker: "你（心想）", text: "这啥阴，我 c 了，吓死我了。", next: "nm_wake_3" },
+  nm_wake_3: { type: "line", speaker: "你（心想）", text: "这阴间玩意儿怎么在我的梦里……", next: "nm_wake_4" },
+  nm_wake_4: { type: "line", speaker: "旁白", text: "你有些害怕，午睡了之后，你便学习了一整个下午……", next: "end" }
 };
 
-/* ================= 住宿生第一天 ================= */
 const STORY_BOARD_DAY1 = {
   start: { type: "line", speaker: "旁白", text: "早上 5:40，手表的闹钟将你震醒。", next: "choice1" },
   choice1: {
@@ -893,7 +1002,6 @@ const STORY_BOARD_DAY1 = {
   end: { type: "end" }
 };
 
-/* ================= 走读生第一天 ================= */
 const STORY_DAY_DAY1 = {
   start: { type: "line", speaker: "旁白", text: "早上 6:40，闹钟将你叫醒了。", next: "wash" },
   wash: { type: "line", speaker: "旁白", text: "你花了 30 分钟洗漱完下楼。", next: "choice_transport" },
@@ -928,7 +1036,7 @@ const DAY_LIST = [
   { id: "day3", title: "第三天" }
 ];
 
-/* ===== 存储 ===== */
+/* ================= 存储 ================= */
 const KEY_ID = "sz_ch1_identity";
 const KEY_UNLOCK = "sz_ch1_unlocked";
 const KEY_SAVE = "sz_save_v2";
@@ -944,7 +1052,7 @@ function setUnlocked(identity, n) {
   saveAllUnlocked(obj);
 }
 
-/* ===== 音效 ===== */
+/* ================= 音效 ================= */
 let audioCtx = null;
 function initAudio() {
   try {
@@ -992,7 +1100,25 @@ function playSound(type = "click") {
 }
 document.addEventListener("pointerdown", initAudio, { once: true });
 
-/* ===== 状态 ===== */
+/* ================= 午休音频控制 ================= */
+function startNightmareAudio() {
+  if (!nmAudio.getAttribute("src")) return;
+  try {
+    nmAudio.pause();
+    nmAudio.currentTime = 0;
+    nmAudio.volume = 0.9;
+    const p = nmAudio.play();
+    if (p && p.catch) p.catch(() => {});
+  } catch(e) {}
+}
+function stopNightmareAudio() {
+  try {
+    nmAudio.pause();
+    nmAudio.currentTime = 0;
+  } catch(e) {}
+}
+
+/* ================= 状态 ================= */
 let introIndex = 0;
 let storyState = null;
 let transitioning = false;
@@ -1013,25 +1139,21 @@ function clearNightmare() {
   nightmareRunning = false;
   stopNightmareAudio();
 }
-
 function clearMiniGame() {
   mgTimers.forEach(t => { clearInterval(t); clearTimeout(t); });
   mgTimers = [];
   if (mgRaf) { cancelAnimationFrame(mgRaf); mgRaf = null; }
   if (typeof mgCleanup === "function") { try { mgCleanup(); } catch(e) {} mgCleanup = null; }
 }
-
 function toast(msg) {
   const t = document.getElementById("toast");
   t.textContent = msg; t.classList.add("show");
   setTimeout(() => t.classList.remove("show"), 1800);
 }
-
 function clearTyping() {
   if (typingTimer) { clearInterval(typingTimer); typingTimer = null; }
   isTyping = false;
 }
-
 function startTypewriter(text) {
   clearTyping();
   fullText = text || "";
@@ -1045,7 +1167,6 @@ function startTypewriter(text) {
     if (i >= fullText.length) clearTyping();
   }, 38);
 }
-
 function finishTypingNow() {
   clearTyping();
   vnText.textContent = fullText;
@@ -1085,14 +1206,9 @@ function loadProgress() {
       const story = STORIES[data.identity][data.dayId];
       const nodeId = (data.nodeId && story[data.nodeId]) ? data.nodeId : "start";
       storyState = {
-        identity: data.identity,
-        dayId: data.dayId,
-        story,
-        nodeId,
-        mode: data.mode || "",
-        bg: data.bg || "",
-        charLeft: data.charLeft || "",
-        charRight: data.charRight || "",
+        identity: data.identity, dayId: data.dayId, story, nodeId,
+        mode: data.mode || "", bg: data.bg || "",
+        charLeft: data.charLeft || "", charRight: data.charRight || "",
         history: Array.isArray(data.history) ? data.history : []
       };
       renderStoryNode(true);
@@ -1105,9 +1221,8 @@ function loadProgress() {
   } catch(e) { toast("读取失败"); }
 }
 
+/* ================= 开场 → 加载资源 → 主界面 ================= */
 function renderIntro() {
-  preloadImages();
-  preloadNightmareAudio();
   clearTyping(); clearMiniGame(); clearNightmare();
   introIndex = 0; transitioning = false;
   introLayer.onclick = nextIntro;
@@ -1120,20 +1235,29 @@ function nextIntro() {
   if (transitioning) return;
   playSound("advance");
   introIndex++;
-  if (introIndex < INTRO_LINES.length) { showIntroLine(); }
-  else {
-    transitioning = true; introLayer.onclick = null;
+  if (introIndex < INTRO_LINES.length) {
+    showIntroLine();
+  } else {
+    transitioning = true;
+    introLayer.onclick = null;
     introLayer.innerHTML = `<div class="fade-curtain"></div>`;
-    setTimeout(() => { renderHome(); }, 650);
+    setTimeout(() => {
+      renderLoadingScreen();
+      runAssetLoad();
+    }, 650);
   }
 }
 
+/* ================= 主界面 ================= */
 function renderHome() {
   clearTyping(); clearMiniGame(); clearNightmare();
   storyState = null; saveProgress();
-  const bgHtml = BG_IMAGE
-    ? `<img class="home-bg-photo" src="${BG_IMAGE}" decoding="async" onerror="this.style.display='none'" alt="">`
+
+  const homeBg = RES.bg || "";
+  const bgHtml = homeBg
+    ? `<img class="home-bg-photo" src="${homeBg}" decoding="async" onerror="this.style.display='none'" alt="">`
     : "";
+
   showPageLayer(`
     <div class="home-screen">
       ${bgHtml}
@@ -1205,7 +1329,9 @@ function renderChapterOneDays(identity) {
     const isLocked = dayNum > unlocked;
     const rightTag = isLocked ? '<span class="tag locked">未解锁</span>' : '<span class="tag">可进入</span>';
     const cls = isLocked ? "chapter-item locked" : "chapter-item";
-    const click = isLocked ? `onclick="playSound('click');toast('请先过完前面的剧情')"` : `onclick="playSound('choice');openDay('${identity}','${d.id}')"`;
+    const click = isLocked
+      ? `onclick="playSound('click');toast('请先过完前面的剧情')"`
+      : `onclick="playSound('choice');openDay('${identity}','${d.id}')"`;
     list += `<div class="${cls}" ${click}><span class="name">${d.title}</span>${rightTag}</div>`;
   });
   showPageLayer(`
@@ -1233,33 +1359,55 @@ function openDay(identity, dayId) {
   renderStoryNode();
 }
 
+/* ================= 视觉小说渲染 ================= */
+let vnBgCurrent = "";
+vnBg.onerror = () => { vnBg.style.display = "none"; };
+vnLeft.onerror = () => { vnLeft.style.display = "none"; };
+vnRight.onerror = () => { vnRight.style.display = "none"; };
+
+function setVnBg(src) {
+  if (!src) {
+    vnBg.style.display = "none";
+    vnBgCurrent = "";
+    return;
+  }
+  if (vnBgCurrent !== src) {
+    vnBgCurrent = src;
+    vnBg.src = src;
+  }
+  vnBg.style.display = "block";
+}
+function setVnChar(el, src) {
+  if (!src) { el.style.display = "none"; return; }
+  if (el.getAttribute("src") !== src) el.setAttribute("src", src);
+  el.style.display = "block";
+}
+
 function applySpeakerAvatars(node, st) {
   const sp = node.speaker || "旁白";
-
   if (sp === "旁白" || sp === "系统提示") {
     st.charLeft = "";
     st.charRight = "";
     return;
   }
-
   if (SPEAKER_AVATARS[sp]) {
     const a = SPEAKER_AVATARS[sp];
+    const resolved = resolveCharImg(a.img);
     if (a.side === "left") {
-      st.charLeft = a.img;
+      st.charLeft = resolved;
       st.charRight = "";
     } else {
       st.charLeft = "";
-      st.charRight = a.img;
+      st.charRight = resolved;
     }
     return;
   }
-
   if (node.charRight) {
     st.charLeft = "";
-    st.charRight = node.charRight;
+    st.charRight = resolveCharImg(node.charRight);
   } else if (node.charLeft) {
     st.charRight = "";
-    st.charLeft = node.charLeft;
+    st.charLeft = resolveCharImg(node.charLeft);
   } else {
     st.charLeft = "";
     st.charRight = "";
@@ -1309,15 +1457,10 @@ function renderStoryNode(fromHistory = false) {
 
   if (node.bg !== undefined) st.bg = node.bg;
 
-  if (st.nodeId === "lst_1" || st.nodeId === "lst_2") {
-    preloadNightmareAudio();
-  }
-
   if (node.type === "nightmare") {
     renderNightmare(node);
     return;
   }
-
   if (node.type === "minigame") {
     renderMiniGameNode(node, st, identityName, dayTitle, canBack);
     return;
@@ -1341,7 +1484,7 @@ function renderStoryNode(fromHistory = false) {
     goPrevNode();
   };
 
-  setVnBg(st.bg);
+  setVnBg(resolveBgImg(st.bg));
   setVnChar(vnLeft, st.charLeft);
   setVnChar(vnRight, st.charRight);
 
@@ -1399,7 +1542,6 @@ function renderNightmare(node) {
 
   const chars = Array.from(node.text || "");
   let idx = 0;
-
   const typeTimer = setInterval(() => {
     idx++;
     nmText.textContent = chars.slice(0, idx).join("");
@@ -1457,7 +1599,6 @@ function startMiniGame(game, nextNodeId) {
   playSound("choice");
   const overlay = document.getElementById("mgOverlay");
   if (overlay) overlay.remove();
-
   if (game === "dream") startDreamGame(nextNodeId);
   else if (game === "run") startRunGame(nextNodeId);
   else finishMiniGame(nextNodeId);
@@ -1487,7 +1628,6 @@ function startDreamGame(nextNodeId) {
     const orb = document.createElement("div");
     orb.className = "dream-orb";
     orb.textContent = words[Math.floor(Math.random() * words.length)];
-
     const w = nowStage.clientWidth || 600;
     const h = nowStage.clientHeight || 300;
     const size = 58;
@@ -1510,7 +1650,6 @@ function startDreamGame(nextNodeId) {
     }, { passive: true });
 
     nowStage.appendChild(orb);
-
     const t = setTimeout(() => {
       if (alive) { alive = false; orb.remove(); }
     }, 1600);
@@ -1549,7 +1688,6 @@ function startDreamGame(nextNodeId) {
     `;
     st.appendChild(win);
   }
-
   function showDreamFail(nextId) {
     const st = document.getElementById("mgStage");
     if (!st) return;
@@ -1608,12 +1746,10 @@ function startRunGame(nextNodeId) {
     boostTimer = 14;
     playSound("advance");
   }
-
   function onPointer(e) {
     if (e.target && e.target.id === "jumpBtn") return;
     doBoost();
   }
-
   stage.addEventListener("pointerdown", onPointer);
   const jumpBtn = document.getElementById("jumpBtn");
   if (jumpBtn) {
@@ -1622,7 +1758,6 @@ function startRunGame(nextNodeId) {
       doBoost();
     }, { passive: true });
   }
-
   mgCleanup = () => { stage.removeEventListener("pointerdown", onPointer); };
 
   function spawnSlowRunner() {
@@ -1666,7 +1801,6 @@ function startRunGame(nextNodeId) {
 
     spawnTimer -= dt;
     if (spawnTimer <= 0) { spawnSlowRunner(); spawnTimer = 26 + Math.random() * 26; }
-
     slowRunners.forEach(r => { r.x -= (currentSpeed * 10 + r.speed * 0.4) * dt; });
 
     const px = playerX();
@@ -1694,7 +1828,6 @@ function startRunGame(nextNodeId) {
 
     ctx.fillStyle = isPlayer ? "#dce7e0" : "rgba(255,255,255,0.75)";
     ctx.fillRect(x - 16, cy + 12, 32, 22);
-
     if (isPlayer) {
       ctx.fillStyle = "#2e7d5b";
       ctx.fillRect(x - 16, cy + 16, 8, 18);
@@ -1824,7 +1957,8 @@ function finishDay(identity, nextDayNum) {
 /* ================= 其他页面 ================= */
 function renderNotice() {
   clearMiniGame(); clearNightmare();
-  let paras = ""; NOTICE_TEXT.forEach(p => { paras += `<p>${p}</p>`; });
+  let paras = "";
+  NOTICE_TEXT.forEach(p => { paras += `<p>${p}</p>`; });
   showPageLayer(`<div class="page"><div class="top-row"><button class="back-btn" onclick="playSound('click');renderHome()">← 返回主界面</button></div><div class="page-title">公告栏</div><div class="about-card">${paras}</div></div>`);
 }
 
@@ -1835,7 +1969,9 @@ function renderHidden() {
 
 function renderAbout() {
   clearMiniGame(); clearNightmare();
-  const a = ABOUT_TEXT; let paras = ""; a.paragraphs.forEach(p => { paras += `<p>${p}</p>`; });
+  const a = ABOUT_TEXT;
+  let paras = "";
+  a.paragraphs.forEach(p => { paras += `<p>${p}</p>`; });
   showPageLayer(`<div class="page"><div class="top-row"><button class="back-btn" onclick="playSound('click');renderHome()">← 返回主界面</button></div><div class="page-title">关于</div><div class="about-card"><div class="about-red">${a.topNotice}</div>${paras}<p>联系QQ：<span class="about-qq">${a.qq}</span></p><div class="about-author">作者：${a.author}</div></div></div>`);
 }
 
@@ -1846,7 +1982,8 @@ function renderSettings() {
 
 function exitGame() {
   clearTyping(); clearMiniGame(); clearNightmare();
-  storyState = null; saveProgress();
+  storyState = null;
+  saveProgress();
   showPageLayer(`<div class="thanks-screen"><h1>感谢您的游玩</h1></div>`);
 }
 
@@ -1865,7 +2002,6 @@ function copyText(text) {
   }
 }
 
-preloadImages();
 renderIntro();
 </script>
 </body>
