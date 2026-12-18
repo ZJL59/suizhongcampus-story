@@ -86,7 +86,10 @@ html, body {
 .home-bg-photo {
   position: absolute; inset: 0; width: 100%; height: 100%;
   object-fit: cover; z-index: -2;
+  opacity: 0;
+  transition: opacity 0.45s ease;
 }
+.home-bg-photo.loaded { opacity: 1; }
 .top-bar {
   display: flex; justify-content: flex-end; align-items: center; gap: 7px;
   z-index: 2; animation: slideDown 0.6s 0.15s both;
@@ -252,7 +255,10 @@ html, body {
 .vn-bg-img {
   position: absolute; inset: 0; width: 100%; height: 100%;
   object-fit: cover; z-index: 0;
+  opacity: 0; transition: opacity 0.35s ease;
+  will-change: opacity;
 }
+.vn-bg-img.loaded { opacity: 1; }
 .vn-bg-tint {
   position: absolute; inset: 0;
   background: linear-gradient(180deg, rgba(0,0,0,0.05) 0%, rgba(0,0,0,0.18) 55%, rgba(0,0,0,0.58) 100%);
@@ -290,7 +296,13 @@ html, body {
   object-fit: contain; object-position: bottom center;
   z-index: 2; pointer-events: none;
   filter: drop-shadow(0 8px 16px rgba(0,0,0,0.45));
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+  will-change: opacity, transform;
+  animation: charPop 0.18s ease;
+}
+@keyframes charPop {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 .vn-char-left { left: 3%; }
 .vn-char-right { right: 3%; }
@@ -550,7 +562,7 @@ const GAME_BADGE = "高三校园互动日常";
 const GAME_SUBTITLE = "记录睢中校园的每一天";
 const BG_IMAGE = "bg.jpg";
 
-/* 午休黑屏梦境音频：上传 nightmare.mp3 到仓库根目录即可；没有则自动用内置合成音效 */
+/* 午休黑屏梦境音频：上传 nightmare.mp3；没有则自动用内置合成音效 */
 const NIGHTMARE_AUDIO = "nightmare.mp3";
 
 const CHAR = {
@@ -604,7 +616,39 @@ const IDENTITIES = {
   board: { id: "board", name: "苦逼的住宿生" }
 };
 
-/* ===== 共用剧情：早读 → 鸡哥 → 语文课梦境 → 午饭跑酷 → 食堂 → 午休黑屏 ===== */
+/* ===== 资源预加载（解决立绘/背景/声音加载慢） ===== */
+const preloadImageCache = [];
+let nmAudioEl = null;
+let preloadStarted = false;
+
+function preloadAllResources() {
+  if (preloadStarted) return;
+  preloadStarted = true;
+
+  const list = [BG_IMAGE, CLASS_BG, CANTEEN_BG, CHAR.main, CHAR.tongzhuo, CHAR.jige, CHAR.ayi];
+  list.forEach(src => {
+    if (!src) return;
+    const img = new Image();
+    img.decoding = "async";
+    img.src = src;
+    preloadImageCache.push(img);
+  });
+
+  if (NIGHTMARE_AUDIO) {
+    try {
+      if (!nmAudioEl) {
+        nmAudioEl = new Audio();
+        nmAudioEl.src = NIGHTMARE_AUDIO;
+        nmAudioEl.preload = "auto";
+        nmAudioEl.loop = true;
+        nmAudioEl.volume = 0.9;
+      }
+      nmAudioEl.load();
+    } catch(e) {}
+  }
+}
+
+/* ===== 共用剧情 ===== */
 const SHARED_MORNING_READING = {
   mr_1: {
     type: "line",
@@ -661,8 +705,6 @@ const SHARED_MORNING_READING = {
     text: "你表示很疑惑，虽然不知道他为什么早餐要吃 10 个鸡蛋，但你还是接下了这个请求。",
     next: "bell_1"
   },
-
-  /* 上课 + 梦境 */
   bell_1: {
     type: "line",
     speaker: "旁白",
@@ -682,8 +724,6 @@ const SHARED_MORNING_READING = {
     desc: "在语文课的梦境里，点击发光的“晨光碎片”9 次，就能把自己叫醒。限时 15 秒。",
     next: "lunch_wake_1"
   },
-
-  /* 醒来 + 午饭 + 跑酷 */
   lunch_wake_1: {
     type: "line",
     speaker: "旁白",
@@ -703,8 +743,6 @@ const SHARED_MORNING_READING = {
     desc: "点击屏幕或右下角“冲”加速，超过前面一群慢吞吞的同学，冲到餐厅！",
     next: "ct_1"
   },
-
-  /* 食堂：背景为餐厅 */
   ct_1: {
     type: "line",
     speaker: "旁白",
@@ -773,8 +811,6 @@ const SHARED_MORNING_READING = {
     text: "吃完饭后，你便回到了教室。",
     next: "lst_1"
   },
-
-  /* 下午：听力 → 午休 → 黑屏梦 → 惊醒 → 学一下午 */
   lst_1: {
     type: "line",
     speaker: "旁白",
@@ -908,24 +944,25 @@ function initAudio() {
 function playSound(type = "click") {
   try {
     initAudio(); if (!audioCtx) return;
+    if (audioCtx.state === "suspended") audioCtx.resume();
     const now = audioCtx.currentTime;
     if (type === "advance") {
       const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
       osc.type = "sine"; osc.frequency.setValueAtTime(560, now);
       osc.frequency.exponentialRampToValueAtTime(780, now + 0.055);
-      gain.gain.setValueAtTime(0.07, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+      gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
       osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.08);
     } else if (type === "choice") {
       const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
       osc.type = "triangle"; osc.frequency.setValueAtTime(440, now);
       osc.frequency.exponentialRampToValueAtTime(660, now + 0.07);
-      gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
       osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.1);
     } else if (type === "unlock") {
       [523.25, 783.99].forEach((freq, i) => {
         const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
         osc.type = "sine"; osc.frequency.setValueAtTime(freq, now + i * 0.08);
-        gain.gain.setValueAtTime(0.07, now + i * 0.08);
+        gain.gain.setValueAtTime(0.08, now + i * 0.08);
         gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.15);
         osc.connect(gain); gain.connect(audioCtx.destination);
         osc.start(now + i * 0.08); osc.stop(now + i * 0.08 + 0.16);
@@ -934,15 +971,16 @@ function playSound(type = "click") {
       const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
       osc.type = "triangle"; osc.frequency.setValueAtTime(680, now);
       osc.frequency.exponentialRampToValueAtTime(420, now + 0.06);
-      gain.gain.setValueAtTime(0.06, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+      gain.gain.setValueAtTime(0.07, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
       osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.08);
     }
   } catch(e) {}
 }
-document.addEventListener("pointerdown", initAudio, { once: true });
+document.addEventListener("pointerdown", () => {
+  initAudio();
+  if (nmAudioEl) { try { nmAudioEl.load(); } catch(e) {} }
+}, { once: true });
 
-/* 午休梦境专属音频控制 */
-let nmAudioEl = null;
 let nmSynthStop = null;
 
 function stopNightmareAudio() {
@@ -965,32 +1003,32 @@ function startSynthNightmareAudio() {
     const now = audioCtx.currentTime;
     const master = audioCtx.createGain();
     master.gain.setValueAtTime(0.0001, now);
-    master.gain.exponentialRampToValueAtTime(0.09, now + 0.4);
+    master.gain.exponentialRampToValueAtTime(0.12, now + 0.35);
     master.connect(audioCtx.destination);
 
     const osc1 = audioCtx.createOscillator();
     osc1.type = "sawtooth";
-    osc1.frequency.setValueAtTime(55, now);
+    osc1.frequency.setValueAtTime(58, now);
 
     const lfo = audioCtx.createOscillator();
     lfo.type = "sine";
-    lfo.frequency.setValueAtTime(0.35, now);
+    lfo.frequency.setValueAtTime(0.45, now);
     const lfoGain = audioCtx.createGain();
-    lfoGain.gain.setValueAtTime(18, now);
+    lfoGain.gain.setValueAtTime(20, now);
     lfo.connect(lfoGain);
     lfoGain.connect(osc1.frequency);
 
     const osc2 = audioCtx.createOscillator();
     osc2.type = "square";
-    osc2.frequency.setValueAtTime(110, now);
+    osc2.frequency.setValueAtTime(116, now);
 
     const filter = audioCtx.createBiquadFilter();
     filter.type = "lowpass";
-    filter.frequency.setValueAtTime(480, now);
-    filter.Q.setValueAtTime(6, now);
+    filter.frequency.setValueAtTime(520, now);
+    filter.Q.setValueAtTime(5, now);
 
     const g2 = audioCtx.createGain();
-    g2.gain.setValueAtTime(0.28, now);
+    g2.gain.setValueAtTime(0.3, now);
 
     osc1.connect(filter);
     osc2.connect(g2);
@@ -1005,12 +1043,12 @@ function startSynthNightmareAudio() {
       try {
         const t = audioCtx.currentTime;
         master.gain.cancelScheduledValues(t);
-        master.gain.setValueAtTime(master.gain.value || 0.09, t);
-        master.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
-        osc1.stop(t + 0.18);
-        osc2.stop(t + 0.18);
-        lfo.stop(t + 0.18);
-        setTimeout(() => { try { master.disconnect(); } catch(e) {} }, 240);
+        master.gain.setValueAtTime(master.gain.value || 0.12, t);
+        master.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+        osc1.stop(t + 0.17);
+        osc2.stop(t + 0.17);
+        lfo.stop(t + 0.17);
+        setTimeout(() => { try { master.disconnect(); } catch(e) {} }, 220);
       } catch(e) {}
     };
   } catch(e) {}
@@ -1020,30 +1058,37 @@ function startNightmareAudio() {
   stopNightmareAudio();
   initAudio();
 
+  let filePlayed = false;
+
   if (NIGHTMARE_AUDIO) {
     try {
       if (!nmAudioEl) {
-        nmAudioEl = new Audio(NIGHTMARE_AUDIO);
-        nmAudioEl.loop = true;
+        nmAudioEl = new Audio();
+        nmAudioEl.src = NIGHTMARE_AUDIO;
         nmAudioEl.preload = "auto";
+        nmAudioEl.loop = true;
+        nmAudioEl.volume = 0.9;
       }
-      nmAudioEl.onerror = () => {
-        startSynthNightmareAudio();
-      };
       nmAudioEl.currentTime = 0;
       const p = nmAudioEl.play();
-      if (p && typeof p.catch === "function") {
-        p.catch(() => {
+      if (p && typeof p.then === "function") {
+        p.then(() => { filePlayed = true; }).catch(() => {
           startSynthNightmareAudio();
         });
+      } else {
+        filePlayed = true;
       }
-      return;
     } catch(e) {
       startSynthNightmareAudio();
-      return;
     }
   }
-  startSynthNightmareAudio();
+
+  // 如果文件没播起来，兜底走合成音
+  setTimeout(() => {
+    if (!nightmareRunning) return;
+    const playing = nmAudioEl && !nmAudioEl.paused && !nmAudioEl.ended && nmAudioEl.readyState >= 2;
+    if (!playing) startSynthNightmareAudio();
+  }, 180);
 }
 
 /* ================= 逻辑 ================= */
@@ -1166,6 +1211,7 @@ function loadProgress() {
 }
 
 function renderIntro() {
+  preloadAllResources();
   clearTyping(); clearMiniGame(); clearNightmare();
   introIndex = 0; transitioning = false;
   app.onclick = nextIntro; showIntroLine();
@@ -1186,9 +1232,12 @@ function nextIntro() {
 }
 
 function renderHome() {
+  preloadAllResources();
   clearTyping(); clearMiniGame(); clearNightmare();
   app.onclick = null; storyState = null; saveProgress();
-  const bgHtml = BG_IMAGE ? `<img class="home-bg-photo" src="${BG_IMAGE}" onerror="this.style.display='none'" alt="">` : "";
+  const bgHtml = BG_IMAGE
+    ? `<img class="home-bg-photo" src="${BG_IMAGE}" decoding="async" onload="this.classList.add('loaded')" onerror="this.style.display='none'" alt="">`
+    : "";
   app.innerHTML = `
     <div class="home-screen">
       ${bgHtml}
@@ -1377,9 +1426,15 @@ function renderStoryNode(fromHistory = false) {
   applySpeakerAvatars(node, st);
 
   const bgClass = getBgClass(st.bg);
-  const bgHtml = st.bg ? `<img class="vn-bg-img" src="${st.bg}" onerror="this.style.display='none'" alt="">` : "";
-  const leftHtml = st.charLeft ? `<img class="vn-char-left" src="${st.charLeft}" onerror="this.style.display='none'" alt="">` : "";
-  const rightHtml = st.charRight ? `<img class="vn-char-right" src="${st.charRight}" onerror="this.style.display='none'" alt="">` : "";
+  const bgHtml = st.bg
+    ? `<img class="vn-bg-img" src="${st.bg}" decoding="async" onload="this.classList.add('loaded')" onerror="this.style.display='none'" alt="">`
+    : "";
+  const leftHtml = st.charLeft
+    ? `<img class="vn-char-left" src="${st.charLeft}" decoding="async" onerror="this.style.display='none'" alt="">`
+    : "";
+  const rightHtml = st.charRight
+    ? `<img class="vn-char-right" src="${st.charRight}" decoding="async" onerror="this.style.display='none'" alt="">`
+    : "";
 
   if (node.type === "line") {
     app.innerHTML = `
@@ -1473,7 +1528,6 @@ function renderNightmare(node) {
     </div>
   `;
 
-  // 进入该段，音频响起
   startNightmareAudio();
 
   const chars = Array.from(node.text || "");
@@ -1500,7 +1554,7 @@ function renderNightmare(node) {
 
 function finishNightmare(nextNodeId) {
   if (!nightmareRunning) return;
-  clearNightmare(); // 这里会断开音频
+  clearNightmare();
   playSound("unlock");
   if (!storyState) return;
   storyState.nodeId = nextNodeId;
@@ -1985,6 +2039,7 @@ function copyText(text) {
   }
 }
 
+preloadAllResources();
 renderIntro();
 </script>
 </body>
